@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
 <title>Painel do Projeto - MBK Mercado Livre</title>
-<!-- PWA -->
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,107 +18,121 @@
     --branco:#f4f4f6; --cinza:#9a9aa6; --cinza-2:#6f6f7a;
     --vermelho:#e5484d; --vermelho-claro:#ff5b60; --vermelho-escuro:#9b1620;
     --vermelho-tint:rgba(229,72,77,.14);
-    --sidebar:#0e0e11;
-    --pos:#36c06a; --neg:#ff6b6b;
+    --sidebar:#0e0e11; --pos:#36c06a; --neg:#ff6b6b; --amarelo:#e3b341;
     --sombra:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
     --radius:16px; --larg-side:248px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:var(--preto); color:var(--branco); -webkit-font-smoothing:antialiased;
-    display:flex; min-height:100vh;
-  }
-  /* ---------- BARRA LATERAL ---------- */
-  aside{
-    width:var(--larg-side); background:var(--sidebar); color:#c7c7cf;
-    border-right:1px solid var(--linha);
-    position:fixed; top:0; left:0; bottom:0; display:flex; flex-direction:column;
-    padding:22px 16px; z-index:40; transition:transform .25s ease;
-  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--preto); color:var(--branco); -webkit-font-smoothing:antialiased; display:flex; min-height:100vh;}
+  button{font-family:inherit}
+  /* BARRA LATERAL */
+  aside{width:var(--larg-side); background:var(--sidebar); color:#c7c7cf; border-right:1px solid var(--linha);
+    position:fixed; top:0; left:0; bottom:0; display:flex; flex-direction:column; padding:22px 16px; z-index:40; transition:transform .25s ease;}
   .marca{display:flex; align-items:center; gap:11px; margin-bottom:26px; padding:0 6px}
-  .marca .logo{width:36px;height:36px;border-radius:10px;
-    background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro));
-    display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px;
-    box-shadow:0 4px 14px rgba(229,72,77,.35)}
+  .marca .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro));
+    display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px;box-shadow:0 4px 14px rgba(229,72,77,.35)}
   .marca b{font-size:15px;color:#fff;line-height:1.1}
   .marca small{display:block;color:var(--cinza-2);font-weight:500;font-size:11px}
-  nav a{display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:11px;
-    color:#c7c7cf; text-decoration:none; font-size:14.5px; font-weight:500; margin-bottom:3px}
+  nav a{display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:11px; color:#c7c7cf;
+    text-decoration:none; font-size:14.5px; font-weight:500; margin-bottom:3px; cursor:pointer}
   nav a .ic{width:18px;text-align:center;opacity:.9}
   nav a:hover{background:rgba(255,255,255,.05); color:#fff}
-  nav a.ativo{background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro)); color:#fff;
-    box-shadow:0 4px 14px rgba(229,72,77,.3)}
-  nav .grupo{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--cinza-2);
-    padding:6px 13px 6px; font-weight:700}
+  nav a.ativo{background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro)); color:#fff; box-shadow:0 4px 14px rgba(229,72,77,.3)}
+  nav .grupo{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--cinza-2); padding:6px 13px 6px; font-weight:700}
   aside .rodape{margin-top:auto;font-size:11.5px;color:var(--cinza-2);padding:10px 8px 0;line-height:1.5}
-  /* ---------- CONTEUDO ---------- */
+  /* CONTEUDO */
   main{margin-left:var(--larg-side); flex:1; display:flex; flex-direction:column; min-width:0; width:100%}
-  header.topo{
-    position:sticky; top:0; z-index:30; background:rgba(11,11,13,.85);
-    backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--linha);
-    display:flex; align-items:center; gap:14px; padding:14px 26px;
-  }
-  .hamburguer{display:none; background:var(--card); border:1px solid var(--linha);
-    width:42px;height:42px;border-radius:11px; font-size:19px; cursor:pointer; color:var(--branco)}
+  header.topo{position:sticky; top:0; z-index:30; background:rgba(11,11,13,.85); backdrop-filter:saturate(1.4) blur(10px);
+    border-bottom:1px solid var(--linha); display:flex; align-items:center; gap:12px; padding:14px 26px;}
+  .hamburguer{display:none; background:var(--card); border:1px solid var(--linha); width:42px;height:42px;border-radius:11px; font-size:19px; cursor:pointer; color:var(--branco)}
   header.topo h1{font-size:18px; font-weight:700; margin-right:auto; color:#fff}
   header.topo h1 small{display:block;font-size:12px;font-weight:500;color:var(--cinza)}
   .seletor-mes{display:flex;align-items:center;gap:8px}
-  .seletor-mes button{background:var(--card);border:1px solid var(--linha);width:38px;height:40px;
-    border-radius:10px;cursor:pointer;font-size:17px;color:var(--vermelho)}
-  .seletor-mes button:active{transform:scale(.95)}
   .seletor-mes select{height:40px;border:1px solid var(--linha);border-radius:10px;background:var(--card);
-    padding:0 12px;font-size:14px;font-weight:600;color:var(--branco);min-width:150px;text-align:center;
-    text-align-last:center; cursor:pointer}
+    padding:0 12px;font-size:14px;font-weight:600;color:var(--branco);min-width:150px;cursor:pointer}
+  .btn-top{background:var(--card);border:1px solid var(--linha);height:40px;border-radius:10px;padding:0 14px;
+    font-size:13.5px;font-weight:600;color:var(--branco);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn-top:hover{background:var(--card-2)}
   .btn-app{display:none; background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro)); color:#fff; border:none; border-radius:10px;
-    padding:0 14px; height:40px; font-size:13.5px; font-weight:700; cursor:pointer; gap:6px; align-items:center;
-    box-shadow:0 4px 14px rgba(229,72,77,.3)}
+    padding:0 14px; height:40px; font-size:13.5px; font-weight:700; cursor:pointer; gap:6px; align-items:center; box-shadow:0 4px 14px rgba(229,72,77,.3)}
   .btn-app.hidden{display:none !important}
   .conteudo{padding:22px 26px 60px}
-  /* ---------- CARTOES ---------- */
+  /* CARTOES */
   .grade{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
-  .card{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius);
-    padding:18px 18px 14px; box-shadow:var(--sombra); display:flex; flex-direction:column; min-height:140px;
-    position:relative; overflow:hidden}
-  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
-    background:linear-gradient(180deg,var(--vermelho),var(--vermelho-escuro))}
+  .card{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); padding:18px 18px 14px;
+    box-shadow:var(--sombra); display:flex; flex-direction:column; min-height:140px; position:relative; overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--vermelho),var(--vermelho-escuro))}
   .card .rot{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--cinza);font-weight:600}
-  .card .rot .ic{width:30px;height:30px;border-radius:9px;background:var(--vermelho-tint);
-    display:grid;place-items:center;color:var(--vermelho);font-size:15px}
+  .card .rot .ic{width:30px;height:30px;border-radius:9px;background:var(--vermelho-tint); display:grid;place-items:center;color:var(--vermelho);font-size:15px}
   .card .valor{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:12px;line-height:1;color:#fff}
-  .card .pe{margin-top:auto;padding-top:12px;font-size:12.5px;color:var(--cinza);display:flex;
-    align-items:center;gap:6px;flex-wrap:wrap}
+  .card .pe{margin-top:auto;padding-top:12px;font-size:12.5px;color:var(--cinza);display:flex; align-items:center;gap:6px;flex-wrap:wrap}
   .delta{font-weight:700;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:12px}
   .delta.pos{color:var(--pos);background:rgba(54,192,106,.14)}
   .delta.neg{color:var(--neg);background:rgba(255,107,107,.14)}
   .delta.neutro{color:var(--cinza);background:rgba(255,255,255,.06)}
-  /* barra meta */
   .barra-meta{height:12px;background:rgba(255,255,255,.07);border-radius:20px;margin:14px 0 6px;overflow:hidden}
   .barra-meta > span{display:block;height:100%;background:linear-gradient(90deg,var(--vermelho-claro),var(--vermelho-escuro));border-radius:20px;transition:width .6s ease}
   .meta-num{font-size:24px;font-weight:800;margin-top:2px;color:#fff}
   .meta-leg{font-size:11.5px;color:var(--cinza);display:flex;justify-content:space-between;margin-top:2px}
-  /* ---------- GRAFICO ---------- */
-  .painel-graf{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius);
-    box-shadow:var(--sombra);padding:18px 18px 10px;margin-top:16px}
+  /* GRAFICO */
+  .painel-graf{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); box-shadow:var(--sombra);padding:18px 18px 10px;margin-top:16px}
   .painel-graf h2{font-size:15px;font-weight:700;margin-bottom:2px;color:#fff}
   .painel-graf .sub{font-size:12.5px;color:var(--cinza);margin:0 0 10px}
   .graf-scroll{overflow-x:auto;padding-bottom:8px}
   .graf{display:flex;align-items:flex-end;gap:7px;min-height:230px;padding-top:26px}
   .col-dia{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:1 0 34px;min-width:34px}
-  .col-dia .b{width:66%;max-width:30px;min-width:14px;
-    background:linear-gradient(180deg,var(--vermelho-claro),var(--vermelho-escuro));
+  .col-dia .b{width:66%;max-width:30px;min-width:14px;background:linear-gradient(180deg,var(--vermelho-claro),var(--vermelho-escuro));
     border-radius:7px 7px 3px 3px;position:relative;transition:height .5s ease; min-height:2px}
-  .col-dia .rotulo{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10.5px;
-    font-weight:700;color:var(--branco);white-space:nowrap}
+  .col-dia .rotulo{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:var(--branco);white-space:nowrap}
   .col-dia .dia{margin-top:7px;font-size:11px;color:var(--cinza);font-weight:600}
-  /* ---------- ESTADOS ---------- */
+  /* MAPA (cartograma) */
+  .mapa-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .mapa{display:grid;grid-template-columns:repeat(6,minmax(44px,58px));grid-template-rows:repeat(8,auto);gap:6px;flex:0 0 auto}
+  .uf{border:1px solid var(--linha);border-radius:9px;min-height:46px;padding:5px 4px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;background:var(--card-2);position:relative}
+  .uf .sig{font-size:12px;font-weight:800;color:#fff;line-height:1}
+  .uf .pc{font-size:10px;font-weight:700;margin-top:2px;color:#fff;opacity:.9}
+  .uf.zero .sig,.uf.zero .pc{color:var(--cinza-2)}
+  .mapa-leg{flex:1;min-width:180px;color:var(--cinza);font-size:12.5px}
+  .leg-barra{height:10px;border-radius:20px;background:linear-gradient(90deg,rgba(229,72,77,.18),var(--vermelho-escuro));margin:8px 0 4px}
+  .leg-rot{display:flex;justify-content:space-between;font-size:11px;color:var(--cinza-2)}
+  /* ESTADOS */
   .aviso{padding:30px;text-align:center;color:var(--cinza);font-size:14px}
-  .spin{width:30px;height:30px;border:3px solid var(--linha);border-top-color:var(--vermelho);
-    border-radius:50%;animation:gira .8s linear infinite;margin:30px auto}
+  .spin{width:30px;height:30px;border:3px solid var(--linha);border-top-color:var(--vermelho); border-radius:50%;animation:gira .8s linear infinite;margin:30px auto}
   @keyframes gira{to{transform:rotate(360deg)}}
   .backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:35}
-  /* ---------- MOBILE ---------- */
+  /* CONFIGURACOES */
+  .cfg-card{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius);box-shadow:var(--sombra);padding:20px;max-width:640px}
+  .cfg-card h3{font-size:16px;color:#fff;margin-bottom:6px}
+  .cfg-card p{font-size:13px;color:var(--cinza);margin-bottom:14px;line-height:1.5}
+  .btn-primario{background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro));color:#fff;border:none;border-radius:10px;
+    height:40px;padding:0 18px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .painel{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius);overflow:hidden;box-shadow:var(--sombra);margin-top:16px}
+  .painel .cab{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--linha)}
+  .painel .cab h3{font-size:15px;color:#fff}
+  table.tab{width:100%;border-collapse:collapse;font-size:14px}
+  table.tab th{text-align:left;color:var(--cinza);font-size:12px;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--linha);background:var(--card-2)}
+  table.tab td{padding:11px 14px;border-bottom:1px solid var(--linha);color:var(--branco)}
+  table.tab tr:last-child td{border-bottom:none}
+  .acao-btn{border:none;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:14px;margin-right:4px}
+  .acao-edit{background:rgba(227,179,65,.16);color:var(--amarelo)}
+  .acao-del{background:rgba(255,107,107,.16);color:var(--neg)}
+  /* MODAL */
+  .modal{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.6)}
+  .modal.aberto{display:flex}
+  .modal .box{background:var(--card);border:1px solid var(--linha);border-radius:16px;max-width:400px;width:100%;padding:22px;box-shadow:var(--sombra)}
+  .modal h3{font-size:17px;color:#fff;margin-bottom:16px}
+  .campo{margin-bottom:14px}
+  .campo label{display:block;font-size:12.5px;color:var(--cinza);font-weight:600;margin-bottom:6px}
+  .campo input{width:100%;height:42px;border:1px solid var(--linha);border-radius:10px;background:var(--card-2);color:#fff;padding:0 12px;font-size:14px}
+  .modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+  .btn-ghost{background:var(--card-2);border:1px solid var(--linha);color:var(--branco);border-radius:10px;height:40px;padding:0 16px;font-weight:600;cursor:pointer}
+  .msg{font-size:12.5px;margin-top:8px;min-height:16px}
+  .msg.err{color:var(--neg)} .msg.ok{color:var(--pos)}
+  .oculto{display:none !important}
+  /* MOBILE */
   @media (max-width:860px){
     aside{transform:translateX(-100%); box-shadow:0 0 40px rgba(0,0,0,.6)}
     body.menu-aberto aside{transform:translateX(0)}
@@ -127,13 +140,15 @@
     main{margin-left:0}
     .hamburguer{display:block}
     .btn-app{display:inline-flex}
-    header.topo{padding:12px 16px}
-    header.topo h1{font-size:16px}
+    header.topo{padding:12px 14px;gap:8px;flex-wrap:wrap}
+    header.topo h1{font-size:16px;flex:1 1 100%;order:-1}
+    .btn-top .txt{display:none}
     .conteudo{padding:16px 14px 70px}
     .grade{grid-template-columns:repeat(2,1fr);gap:12px}
     .card{min-height:124px;padding:15px 15px 12px}
     .card .valor{font-size:22px}
     .seletor-mes select{min-width:120px;font-size:13px}
+    .mapa{grid-template-columns:repeat(6,minmax(40px,1fr));width:100%}
   }
   @media (max-width:420px){ .grade{grid-template-columns:1fr} }
 </style>
@@ -142,7 +157,7 @@
 
 <div class="backdrop" id="backdrop" onclick="fecharMenu()"></div>
 
-<!-- ====================== BARRA LATERAL ====================== -->
+<!-- BARRA LATERAL -->
 <aside id="sidebar">
   <div class="marca">
     <div class="logo">ML</div>
@@ -150,21 +165,19 @@
   </div>
   <nav>
     <div class="grupo">Indicadores</div>
-    <a href="#" class="ativo" data-sec="geral"><span class="ic">📊</span> Visão Geral</a>
+    <a class="ativo" data-sec="geral"><span class="ic">📊</span> Visão Geral</a>
+    <a data-sec="config"><span class="ic">⚙️</span> Configurações</a>
   </nav>
-  <div class="rodape">Dados: planilhas Google (tempo real)<br>Atualiza ao abrir o painel.</div>
+  <div class="rodape">Dados: planilhas Google (tempo real)<br>Use “Atualizar” para recarregar.</div>
 </aside>
 
-<!-- ====================== CONTEUDO ====================== -->
+<!-- CONTEUDO -->
 <main>
   <header class="topo">
     <button class="hamburguer" onclick="abrirMenu()" aria-label="Menu">☰</button>
-    <h1>Visão Geral <small id="subtitulo">Resumo dos indicadores</small></h1>
-    <div class="seletor-mes">
-      <button id="mesAnt" title="Mês anterior">‹</button>
-      <select id="selMes"></select>
-      <button id="mesProx" title="Próximo mês">›</button>
-    </div>
+    <h1 id="tituloSec">Visão Geral <small id="subtitulo">Resumo dos indicadores</small></h1>
+    <div class="seletor-mes" id="boxMes"><select id="selMes"></select></div>
+    <button class="btn-top" id="btnAtualizar"><span>↻</span><span class="txt">Atualizar</span></button>
     <button class="btn-app" id="btnApp">⬇ Baixar o App</button>
   </header>
 
@@ -172,8 +185,8 @@
     <div id="carregando"><div class="spin"></div><div class="aviso">Carregando dados das planilhas…</div></div>
     <div id="erro" class="aviso" style="display:none"></div>
 
-    <div id="painel" style="display:none">
-      <!-- CARTOES -->
+    <!-- ========== SEÇÃO VISÃO GERAL ========== -->
+    <section id="sec-geral" style="display:none">
       <div class="grade">
         <div class="card">
           <div class="rot"><span class="ic">💵</span> Faturamento</div>
@@ -199,48 +212,130 @@
         </div>
       </div>
 
-      <!-- GRAFICO DIARIO -->
       <div class="painel-graf">
         <h2>Faturamento diário</h2>
         <div class="sub" id="graf_sub">Acompanhamento dia a dia do mês selecionado</div>
         <div class="graf-scroll"><div class="graf" id="graf"></div></div>
       </div>
-    </div>
+
+      <div class="painel-graf">
+        <h2>Vendas por estado</h2>
+        <div class="sub" id="mapa_sub">Participação de cada estado nas notas emitidas no mês</div>
+        <div class="mapa-wrap">
+          <div class="mapa" id="mapa"></div>
+          <div class="mapa-leg">
+            <div>Intensidade = % das notas do mês.</div>
+            <div class="leg-barra"></div>
+            <div class="leg-rot"><span>0%</span><span id="leg_max">máx.</span></div>
+            <div id="mapa_top" style="margin-top:12px;color:var(--cinza)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SEÇÃO CONFIGURAÇÕES ========== -->
+    <section id="sec-config" style="display:none">
+      <div class="cfg-card">
+        <h3>⚙️ Configurações de Meta</h3>
+        <p>Defina a meta de faturamento de cada período (mês). Esses valores alimentam o cartão de <b>Atingimento da Meta</b> na Visão Geral.</p>
+        <button class="btn-primario" id="btnAjustarMeta">Ajustar metas</button>
+      </div>
+
+      <div class="painel oculto" id="painelMetas">
+        <div class="cab">
+          <h3>Metas cadastradas</h3>
+          <button class="btn-primario" id="btnIncluirMeta">＋ Incluir</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tab">
+            <thead><tr><th>Período</th><th>Meta</th><th style="text-align:right">Ação</th></tr></thead>
+            <tbody id="tbodyMetas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </div>
 </main>
 
+<!-- MODAL META -->
+<div class="modal" id="modalMeta">
+  <div class="box">
+    <h3 id="modalMetaTitulo">Incluir meta</h3>
+    <form id="formMeta">
+      <input type="hidden" id="metaOriginal">
+      <div class="campo">
+        <label>Período</label>
+        <input type="month" id="metaPeriodo" required>
+      </div>
+      <div class="campo">
+        <label>Meta (R$)</label>
+        <input type="number" id="metaValor" step="0.01" min="0" placeholder="0,00" required>
+      </div>
+      <div class="msg" id="metaMsg"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" onclick="fecharModalMeta()">Cancelar</button>
+        <button type="submit" class="btn-primario" id="btnSalvarMeta">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 /* ============================================================
-   CONFIG - IDs das planilhas Google (link compartilhado = leitura)
+   CONFIG
    ============================================================ */
-var SHEET_XML  = "1Rgx7fV9RLBSN9uue6C-b-oY-DtuZolDRTqzHcMm3aLI"; // base xml_ml_autorizada
+var SHEET_XML  = "1Rgx7fV9RLBSN9uue6C-b-oY-DtuZolDRTqzHcMm3aLI"; // xml_ml_autorizada
 var SHEET_META = "1xltqJ7GH7HpJICdgoDlpFLpX0gyGbFp_swL7QrnSDLQ"; // base_meta
-var COL_NF = 0, COL_DATA = 1, COL_VALOR = 24;   // A, B, Y
-var MCOL_PER = 0, MCOL_META = 1;                // A, B
-var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho",
-             "agosto","setembro","outubro","novembro","dezembro"];
+/* >>> Cole aqui a URL /exec do Apps Script (base_meta_apps_script.gs) depois de publicar.
+   Enquanto estiver vazio, a tela de Metas funciona só para visualizar. */
+var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtIlJf-6s699irntOm-BrkkVQOHPcqLi0xqLJwF4YR-oGVXppJT0n0KKJEcoo7hLTueg/exec";
 
-/* ---------- leitura via gviz com <script>+callback (contorna CORS) ---------- */
-function carregarSheet(id, callbackName){
-  return new Promise(function(resolve, reject){
-    window[callbackName] = function(resp){ resolve(resp); };
-    var s = document.createElement("script");
-    s.src = "https://docs.google.com/spreadsheets/d/"+id+
-            "/gviz/tq?tqx=out:json;responseHandler:"+callbackName+"&headers=1";
-    s.onerror = function(){ reject(new Error("Falha ao acessar a planilha "+id)); };
-    document.head.appendChild(s);
-  });
-}
+var COL_NF=0, COL_DATA=1, COL_ESTADO=7, COL_VALOR=24; // A, B, H, Y
+var MCOL_PER=0, MCOL_META=1;                          // A, B
+var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+/* nome do estado (sem acento) -> UF */
+var UF_POR_NOME = {
+  "acre":"AC","alagoas":"AL","amapa":"AP","amazonas":"AM","bahia":"BA","ceara":"CE",
+  "distrito federal":"DF","espirito santo":"ES","goias":"GO","maranhao":"MA","mato grosso":"MT",
+  "mato grosso do sul":"MS","minas gerais":"MG","para":"PA","paraiba":"PB","parana":"PR",
+  "pernambuco":"PE","piaui":"PI","rio de janeiro":"RJ","rio grande do norte":"RN",
+  "rio grande do sul":"RS","rondonia":"RO","roraima":"RR","santa catarina":"SC",
+  "sao paulo":"SP","sergipe":"SE","tocantins":"TO"
+};
+var NOME_POR_UF = {AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",
+  ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",
+  PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",
+  RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
+/* posição [linha,coluna] de cada UF no cartograma (geografia aproximada) */
+var POS_UF = {
+  RR:[0,2],AP:[0,4],
+  AM:[1,1],PA:[1,2],MA:[1,3],CE:[1,4],RN:[1,5],
+  AC:[2,0],RO:[2,1],TO:[2,2],PI:[2,3],PE:[2,4],PB:[2,5],
+  MT:[3,1],GO:[3,2],BA:[3,3],AL:[3,4],SE:[3,5],
+  MS:[4,1],DF:[4,2],MG:[4,3],ES:[4,4],
+  SP:[5,2],RJ:[5,3],
+  PR:[6,2],SC:[6,3],
+  RS:[7,2]
+};
+
+/* ---------- utilidades ---------- */
 function pad2(n){ return (n<10?"0":"")+n; }
+function semAcento(s){ return String(s||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").trim().toLowerCase(); }
+function ufDoEstado(nome){
+  var s = semAcento(nome);
+  if(!s) return null;
+  if(/^[a-z]{2}$/.test(s)) return s.toUpperCase();        // já veio como sigla
+  return UF_POR_NOME[s] || null;
+}
 function parseDataEmissao(cell){
   if(!cell) return null;
-  var v = cell.v; if(v==null) v = cell.f;
-  if(v==null) return null;
-  if(typeof v === "string"){
-    var m = v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)/);
-    if(m) return new Date(+m[1], +m[2], +m[3], +(m[4]||0), +(m[5]||0), +(m[6]||0));
-    var t = v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ T](\d{1,2}):(\d{2}))?/);
-    if(t){ var y=+t[3]; if(y<100)y+=2000; return new Date(y, +t[2]-1, +t[1], +(t[4]||0), +(t[5]||0)); }
+  var v=cell.v; if(v==null) v=cell.f; if(v==null) return null;
+  if(typeof v==="string"){
+    var m=v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)/);
+    if(m) return new Date(+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0));
+    var t=v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if(t){ var y=+t[3]; if(y<100)y+=2000; return new Date(y,+t[2]-1,+t[1],+(t[4]||0),+(t[5]||0)); }
     return null;
   }
   if(v instanceof Date) return v;
@@ -248,227 +343,367 @@ function parseDataEmissao(cell){
 }
 function parsePeriodoMeta(cell){
   if(!cell) return null;
-  var v = cell.v; if(v==null) v = cell.f;
-  if(v==null) return null;
-  if(typeof v === "string"){
-    var m = v.match(/^Date\((\d+),(\d+),/);
-    if(m) return (+m[1])+"-"+pad2(+m[2]+1);
-    var t = v.trim().match(/^(\d{1,2})\/(\d{2,4})$/);
-    if(t){ var y=+t[2]; if(y<100)y+=2000; return y+"-"+pad2(+t[1]); }
-    var t2 = v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
-    if(t2){ var y2=+t2[3]; if(y2<100)y2+=2000; return y2+"-"+pad2(+t2[2]); }
+  var v=cell.v; if(v==null) v=cell.f; if(v==null) return null;
+  if(typeof v==="string"){
+    var m=v.match(/^Date\((\d+),(\d+),/); if(m) return (+m[1])+"-"+pad2(+m[2]+1);
+    var t=v.trim().match(/^(\d{1,2})\/(\d{2,4})$/); if(t){ var y=+t[2]; if(y<100)y+=2000; return y+"-"+pad2(+t[1]); }
+    var t2=v.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); if(t2){ var y2=+t2[3]; if(y2<100)y2+=2000; return y2+"-"+pad2(+t2[2]); }
   }
   return null;
 }
 function num(cell){
-  if(!cell || cell.v==null) return 0;
-  var v = cell.v;
-  if(typeof v === "number") return v;
-  var s = String(v).replace(/[^\d,.\-]/g,"");
-  if(s.indexOf(",")>-1 && s.indexOf(".")>-1) s = s.replace(/\./g,"").replace(",",".");
-  else if(s.indexOf(",")>-1) s = s.replace(",",".");
-  return parseFloat(s) || 0;
+  if(cell==null) return 0;
+  var v = (typeof cell==="object") ? (cell.v!=null?cell.v:cell.f) : cell;
+  if(v==null) return 0;
+  if(typeof v==="number") return v;
+  var s=String(v).replace(/[^\d,.\-]/g,"");
+  if(s.indexOf(",")>-1 && s.indexOf(".")>-1) s=s.replace(/\./g,"").replace(",",".");
+  else if(s.indexOf(",")>-1) s=s.replace(",",".");
+  return parseFloat(s)||0;
 }
 function chaveMes(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1); }
-function rotuloMes(chave){ var p=chave.split("-"); return MESES[(+p[1])-1]+"/"+p[0]; }
-function diasNoMes(chave){ var p=chave.split("-"); return new Date(+p[0], +p[1], 0).getDate(); }
-function mesAnterior(chave){ var p=chave.split("-"); var d=new Date(+p[0], (+p[1])-1, 1); d.setMonth(d.getMonth()-1); return chaveMes(d); }
+function rotuloMes(ch){ var p=ch.split("-"); return MESES[(+p[1])-1]+"/"+p[0]; }
+function diasNoMes(ch){ var p=ch.split("-"); return new Date(+p[0],+p[1],0).getDate(); }
+function mesAnterior(ch){ var p=ch.split("-"); var d=new Date(+p[0],(+p[1])-1,1); d.setMonth(d.getMonth()-1); return chaveMes(d); }
+function periodoBR(ch){ var p=ch.split("-"); return p[1]+"/"+p[0]; }  // yyyy-mm -> mm/aaaa
 
-var fmtR$ = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
-var fmtN  = new Intl.NumberFormat("pt-BR");
+var fmtR$=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+var fmtN=new Intl.NumberFormat("pt-BR");
 function moeda(v){ return fmtR$.format(v||0); }
 
-var dadosMes = {}, metas = {}, mesSel = null;
-
-function processarXML(resp){
-  var rows = (resp && resp.table && resp.table.rows) || [];
-  dadosMes = {};
-  rows.forEach(function(r){
-    if(!r || !r.c) return;
-    var d = parseDataEmissao(r.c[COL_DATA]);
-    if(!d) return;
-    var nf = r.c[COL_NF] && r.c[COL_NF].v!=null ? String(r.c[COL_NF].v) : null;
-    var valor = num(r.c[COL_VALOR]);
-    var mk = chaveMes(d);
-    if(!dadosMes[mk]) dadosMes[mk] = { nfs:{} };
-    var chave = nf || ("linha_"+Math.random());
-    dadosMes[mk].nfs[chave] = { valor: valor, dia: d.getDate() }; // valor total da NF 1x por nota
+/* ---------- leitura gviz (contorna CORS) ---------- */
+function carregarSheet(id, cb){
+  return new Promise(function(resolve,reject){
+    var nome=cb+"_"+Date.now();
+    window[nome]=function(resp){ try{delete window[nome];}catch(e){} resolve(resp); };
+    var s=document.createElement("script");
+    s.src="https://docs.google.com/spreadsheets/d/"+id+"/gviz/tq?tqx=out:json;responseHandler:"+nome+"&headers=1&_="+Date.now();
+    s.onerror=function(){ reject(new Error("Falha ao acessar a planilha "+id)); };
+    document.head.appendChild(s);
   });
 }
-function processarMeta(resp){
-  var rows = (resp && resp.table && resp.table.rows) || [];
-  metas = {};
+
+/* ============================================================
+   ESTADO / PROCESSAMENTO
+   ============================================================ */
+var dadosMes={}, metas={}, mesSel=null;
+var hoje=new Date();
+function mesCorrenteKey(){ return hoje.getFullYear()+"-"+pad2(hoje.getMonth()+1); }
+
+function processarXML(resp){
+  var rows=(resp&&resp.table&&resp.table.rows)||[];
+  dadosMes={};
   rows.forEach(function(r){
-    if(!r || !r.c) return;
-    var mk = parsePeriodoMeta(r.c[MCOL_PER]);
-    if(mk) metas[mk] = num(r.c[MCOL_META]);
+    if(!r||!r.c) return;
+    var d=parseDataEmissao(r.c[COL_DATA]); if(!d) return;
+    var nf=(r.c[COL_NF]&&r.c[COL_NF].v!=null)?String(r.c[COL_NF].v):null;
+    var valor=num(r.c[COL_VALOR]);
+    var uf=ufDoEstado(r.c[COL_ESTADO]?r.c[COL_ESTADO].v:"");
+    var mk=chaveMes(d);
+    if(!dadosMes[mk]) dadosMes[mk]={nfs:{}};
+    var chave=nf||("linha_"+Math.random());
+    dadosMes[mk].nfs[chave]={valor:valor,dia:d.getDate(),uf:uf}; // 1x por NF (col Y se repete por item)
+  });
+}
+function setMetasDeLista(lista){
+  metas={};
+  (lista||[]).forEach(function(it){
+    var mk=parsePeriodoMeta({v:it.periodo}) || parsePeriodoMeta({f:it.periodo});
+    if(mk) metas[mk]=num(it.meta);
+  });
+}
+function processarMetaGviz(resp){
+  var rows=(resp&&resp.table&&resp.table.rows)||[];
+  metas={};
+  rows.forEach(function(r){
+    if(!r||!r.c) return;
+    var mk=parsePeriodoMeta(r.c[MCOL_PER]);
+    if(mk) metas[mk]=num(r.c[MCOL_META]);
   });
 }
 function resumoDoMes(mk){
-  var m = dadosMes[mk];
-  if(!m) return { fat:0, qtd:0, ticket:0, porDia:{} };
-  var fat=0, qtd=0, porDia={};
+  var m=dadosMes[mk];
+  if(!m) return {fat:0,qtd:0,ticket:0,porDia:{},porDiaQtd:{},porUF:{}};
+  var fat=0,qtd=0,porDia={},porDiaQtd={},porUF={};
   Object.keys(m.nfs).forEach(function(k){
-    var nf = m.nfs[k]; fat += nf.valor; qtd += 1;
-    porDia[nf.dia] = (porDia[nf.dia]||0) + nf.valor;
+    var nf=m.nfs[k]; fat+=nf.valor; qtd+=1;
+    porDia[nf.dia]=(porDia[nf.dia]||0)+nf.valor;
+    porDiaQtd[nf.dia]=(porDiaQtd[nf.dia]||0)+1;
+    if(nf.uf) porUF[nf.uf]=(porUF[nf.uf]||0)+1;
   });
-  return { fat:fat, qtd:qtd, ticket: qtd? fat/qtd : 0, porDia:porDia };
+  return {fat:fat,qtd:qtd,ticket:qtd?fat/qtd:0,porDia:porDia,porDiaQtd:porDiaQtd,porUF:porUF};
 }
-/* comparativo proporcional (por dia) entre o mes e o anterior */
-function comparativo(atual, anterior, mkAtual, mkAnt, base){
-  if(anterior==null) return {txt:"sem mês anterior", cls:"neutro"};
-  var a = atual, b = anterior;
-  if(base==="dia"){ a = atual/diasNoMes(mkAtual); b = anterior/diasNoMes(mkAnt); }
-  if(b===0) return {txt:(a>0?"novo":"—"), cls:"neutro"};
-  var p = (a-b)/b*100;
-  var cls = p>0.05?"pos":(p<-0.05?"neg":"neutro");
-  var seta = p>0.05?"▲":(p<-0.05?"▼":"■");
-  return { txt: seta+" "+Math.abs(p).toFixed(1).replace(".",",")+"%", cls:cls };
+
+/* diaRef: mês corrente -> dia de hoje; mês fechado -> dias do mês */
+function diaRefDe(mk){ return (mk===mesCorrenteKey()) ? hoje.getDate() : diasNoMes(mk); }
+
+/* comparativo proporcional: meta diária = (total mês ant. / dias mês ant.) * diaRef; compara atual vs essa meta */
+function compProp(atual, totalAnt, mkAnt, diaRef){
+  if(totalAnt==null) return {txt:"sem mês anterior",cls:"neutro"};
+  var alvo=(totalAnt/diasNoMes(mkAnt))*diaRef;
+  if(alvo<=0) return {txt:(atual>0?"novo":"—"),cls:"neutro"};
+  var p=(atual-alvo)/alvo*100;
+  return montarDelta(p);
 }
+function compSimples(atual, ant){
+  if(ant==null) return {txt:"sem mês anterior",cls:"neutro"};
+  if(ant===0) return {txt:(atual>0?"novo":"—"),cls:"neutro"};
+  return montarDelta((atual-ant)/ant*100);
+}
+function montarDelta(p){
+  var cls=p>0.05?"pos":(p<-0.05?"neg":"neutro");
+  var seta=p>0.05?"▲":(p<-0.05?"▼":"■");
+  return {txt:seta+" "+Math.abs(p).toFixed(1).replace(".",",")+"%",cls:cls};
+}
+
+/* ============================================================
+   RENDER - VISÃO GERAL
+   ============================================================ */
 function render(){
   if(!mesSel) return;
-  var mkAnt = mesAnterior(mesSel);
-  var r  = resumoDoMes(mesSel);
-  var ra = dadosMes[mkAnt] ? resumoDoMes(mkAnt) : null;
-  document.getElementById("subtitulo").textContent = "Resumo de "+rotuloMes(mesSel);
+  var mkAnt=mesAnterior(mesSel), diaRef=diaRefDe(mesSel);
+  var r=resumoDoMes(mesSel);
+  var ra=dadosMes[mkAnt]?resumoDoMes(mkAnt):null;
+  var sub=document.getElementById("subtitulo"); if(sub) sub.textContent="Resumo de "+rotuloMes(mesSel);
 
-  document.getElementById("v_fat").textContent = moeda(r.fat);
-  peComp("pe_fat", comparativo(r.fat, ra?ra.fat:null, mesSel, mkAnt, "dia"), "vs. mês anterior (por dia)");
+  document.getElementById("v_fat").textContent=moeda(r.fat);
+  peComp("pe_fat", compProp(r.fat, ra?ra.fat:null, mkAnt, diaRef), "vs. ritmo do mês anterior");
 
-  document.getElementById("v_ticket").textContent = moeda(r.ticket);
-  peComp("pe_ticket", comparativo(r.ticket, ra?ra.ticket:null, mesSel, mkAnt, "direto"), "vs. mês anterior");
+  document.getElementById("v_ticket").textContent=moeda(r.ticket);
+  peComp("pe_ticket", compSimples(r.ticket, ra?ra.ticket:null), "vs. mês anterior");
 
-  var meta = metas[mesSel] || 0;
-  var ating = meta>0 ? (r.fat/meta*100) : 0;
-  document.getElementById("v_meta").textContent = meta>0 ? ating.toFixed(1).replace(".",",")+"%" : "sem meta";
-  document.getElementById("barra_meta").style.width = Math.min(ating,100)+"%";
-  document.getElementById("meta_fat").textContent = moeda(r.fat);
-  document.getElementById("meta_alvo").textContent = "Meta: "+(meta>0?moeda(meta):"—");
-  var metaAnt = metas[mkAnt]||0;
-  var atingAnt = metaAnt>0 && ra ? (ra.fat/metaAnt*100) : null;
-  if(atingAnt==null){ pe("pe_meta","sem mês anterior","neutro"); }
-  else { var dpp=ating-atingAnt; pe("pe_meta",(dpp>=0?"▲ +":"▼ ")+dpp.toFixed(1).replace(".",",")+" p.p. vs. mês anterior", dpp>=0?"pos":"neg"); }
+  var meta=metas[mesSel]||0;
+  var ating=meta>0?(r.fat/meta*100):0;
+  document.getElementById("v_meta").textContent=meta>0?ating.toFixed(1).replace(".",",")+"%":"sem meta";
+  document.getElementById("barra_meta").style.width=Math.min(ating,100)+"%";
+  document.getElementById("meta_fat").textContent=moeda(r.fat);
+  document.getElementById("meta_alvo").textContent="Meta: "+(meta>0?moeda(meta):"—");
+  peComp("pe_meta", compProp(r.fat, ra?ra.fat:null, mkAnt, diaRef), "vs. ritmo do mês anterior");
 
-  document.getElementById("v_qtd").textContent = fmtN.format(r.qtd);
-  peComp("pe_qtd", comparativo(r.qtd, ra?ra.qtd:null, mesSel, mkAnt, "dia"), "vs. mês anterior (por dia)");
+  document.getElementById("v_qtd").textContent=fmtN.format(r.qtd);
+  peComp("pe_qtd", compProp(r.qtd, ra?ra.qtd:null, mkAnt, diaRef), "vs. ritmo do mês anterior");
 
   desenharGrafico(r.porDia);
-  document.getElementById("graf_sub").textContent = "Faturamento por dia — "+rotuloMes(mesSel);
+  document.getElementById("graf_sub").textContent="Faturamento por dia — "+rotuloMes(mesSel);
+  desenharMapa(r.porUF, r.qtd);
+  document.getElementById("mapa_sub").textContent="Participação de cada estado nas notas de "+rotuloMes(mesSel);
 }
-function pe(id, texto, cls){ document.getElementById(id).innerHTML = '<span class="delta '+cls+'">'+texto+'</span>'; }
-function peComp(id, c, legenda){
-  document.getElementById(id).innerHTML = '<span class="delta '+c.cls+'">'+c.txt+'</span> <span>'+legenda+'</span>';
-}
+function pe(id,txt,cls){ document.getElementById(id).innerHTML='<span class="delta '+cls+'">'+txt+'</span>'; }
+function peComp(id,c,leg){ document.getElementById(id).innerHTML='<span class="delta '+c.cls+'">'+c.txt+'</span> <span>'+leg+'</span>'; }
+
 function desenharGrafico(porDia){
-  var g = document.getElementById("graf"); g.innerHTML = "";
-  var nd = diasNoMes(mesSel), max = 0;
-  for(var d=1; d<=nd; d++){ if((porDia[d]||0)>max) max = porDia[d]; }
-  if(max===0){ g.innerHTML = '<div class="aviso">Sem faturamento neste mês.</div>'; return; }
-  for(var dia=1; dia<=nd; dia++){
-    var val = porDia[dia]||0;
-    var h = val>0 ? Math.max((val/max)*170, 4) : 0;
-    var col = document.createElement("div"); col.className = "col-dia";
-    col.innerHTML = '<div class="b" style="height:'+h+'px">'+
-        (val>0?'<span class="rotulo">'+rotuloValor(val)+'</span>':'')+'</div>'+
-      '<div class="dia">'+pad2(dia)+'</div>';
+  var g=document.getElementById("graf"); g.innerHTML="";
+  var nd=diasNoMes(mesSel), max=0;
+  for(var d=1;d<=nd;d++){ if((porDia[d]||0)>max) max=porDia[d]; }
+  if(max===0){ g.innerHTML='<div class="aviso">Sem faturamento neste mês.</div>'; return; }
+  for(var dia=1;dia<=nd;dia++){
+    var val=porDia[dia]||0;
+    var h=val>0?Math.max((val/max)*170,4):0;
+    var col=document.createElement("div"); col.className="col-dia";
+    col.innerHTML='<div class="b" style="height:'+h+'px">'+(val>0?'<span class="rotulo">'+rotuloValor(val)+'</span>':'')+'</div><div class="dia">'+pad2(dia)+'</div>';
     g.appendChild(col);
   }
 }
-function rotuloValor(v){
-  if(v>=1000) return "R$"+(v/1000).toFixed(1).replace(".",",")+"k";
-  return "R$"+Math.round(v);
+function rotuloValor(v){ if(v>=1000) return "R$"+(v/1000).toFixed(1).replace(".",",")+"k"; return "R$"+Math.round(v); }
+
+function desenharMapa(porUF, totalQtd){
+  var mapa=document.getElementById("mapa"); mapa.innerHTML="";
+  var maxPct=0;
+  Object.keys(POS_UF).forEach(function(uf){
+    var c=porUF[uf]||0; var pct=totalQtd>0?(c/totalQtd*100):0; if(pct>maxPct) maxPct=pct;
+  });
+  var ranking=[];
+  Object.keys(POS_UF).forEach(function(uf){
+    var pos=POS_UF[uf], c=porUF[uf]||0, pct=totalQtd>0?(c/totalQtd*100):0;
+    var alpha = (maxPct>0 && pct>0) ? (0.18 + 0.82*(pct/maxPct)) : 0;
+    var div=document.createElement("div");
+    div.className="uf"+(pct<=0?" zero":"");
+    div.style.gridRow=(pos[0]+1); div.style.gridColumn=(pos[1]+1);
+    if(alpha>0) div.style.background="rgba(229,72,77,"+alpha.toFixed(3)+")";
+    div.title=NOME_POR_UF[uf]+": "+pct.toFixed(1).replace(".",",")+"% ("+c+" nota(s))";
+    div.innerHTML='<span class="sig">'+uf+'</span><span class="pc">'+(pct>0?pct.toFixed(0)+"%":"—")+'</span>';
+    mapa.appendChild(div);
+    if(pct>0) ranking.push({uf:uf,pct:pct,c:c});
+  });
+  document.getElementById("leg_max").textContent=maxPct>0?("máx "+maxPct.toFixed(1).replace(".",",")+"%"):"máx.";
+  ranking.sort(function(a,b){return b.pct-a.pct;});
+  var top=ranking.slice(0,5).map(function(x,i){
+    return (i+1)+"º "+x.uf+" — "+x.pct.toFixed(1).replace(".",",")+"%";
+  }).join("<br>");
+  document.getElementById("mapa_top").innerHTML = top ? ("<b style='color:#fff'>Top estados</b><br>"+top) : "Sem vendas com estado neste mês.";
 }
-/* seletor de mes */
+
+/* ============================================================
+   SELETOR DE MÊS
+   ============================================================ */
 function montarSeletor(){
-  var sel = document.getElementById("selMes");
-  var chaves = Object.keys(dadosMes).sort();
+  var sel=document.getElementById("selMes");
+  var chaves=Object.keys(dadosMes).sort();
   if(chaves.length===0){ mostrarErro("Nenhuma nota fiscal encontrada na base."); return false; }
-  sel.innerHTML = "";
+  var atual = (sel.value && dadosMes[sel.value]) ? sel.value : chaves[chaves.length-1];
+  sel.innerHTML="";
   chaves.forEach(function(mk){ var o=document.createElement("option"); o.value=mk; o.textContent=rotuloMes(mk); sel.appendChild(o); });
-  mesSel = chaves[chaves.length-1]; sel.value = mesSel;
-  sel.onchange = function(){ mesSel = this.value; render(); };
-  document.getElementById("mesAnt").onclick = function(){ moverMes(-1); };
-  document.getElementById("mesProx").onclick = function(){ moverMes(1); };
+  mesSel=atual; sel.value=mesSel;
+  sel.onchange=function(){ mesSel=this.value; render(); };
   return true;
 }
-function moverMes(passo){
-  var sel = document.getElementById("selMes");
-  var i = sel.selectedIndex + passo;
-  if(i<0 || i>=sel.options.length) return;
-  sel.selectedIndex = i; mesSel = sel.value; render();
+
+/* ============================================================
+   NAVEGAÇÃO ENTRE SEÇÕES
+   ============================================================ */
+function irParaSecao(sec){
+  document.querySelectorAll("nav a").forEach(function(a){ a.classList.toggle("ativo", a.dataset.sec===sec); });
+  document.getElementById("sec-geral").style.display = (sec==="geral")?"block":"none";
+  document.getElementById("sec-config").style.display = (sec==="config")?"block":"none";
+  document.getElementById("boxMes").style.visibility = (sec==="geral")?"visible":"hidden";
+  var t=document.getElementById("tituloSec");
+  if(sec==="geral"){ t.innerHTML='Visão Geral <small id="subtitulo">'+( mesSel?("Resumo de "+rotuloMes(mesSel)):"Resumo dos indicadores")+'</small>'; }
+  else { t.innerHTML='Configurações <small>Metas e ajustes do painel</small>'; renderTabelaMetas(); }
+  fecharMenu();
 }
-/* menu mobile */
+document.querySelectorAll("nav a").forEach(function(a){ a.addEventListener("click", function(){ irParaSecao(a.dataset.sec); }); });
+
 function abrirMenu(){ document.body.classList.add("menu-aberto"); }
 function fecharMenu(){ document.body.classList.remove("menu-aberto"); }
 
 /* ============================================================
-   "BAIXAR O APP" (PWA) - instala DIRETO (modelo validado)
+   CONFIGURAÇÕES - METAS (ler/incluir/editar/excluir)
    ============================================================ */
-var deferredInstallPrompt = null;
-function appInstalado(){
-  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-}
-function isIOS(){
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-}
-function atualizarBotaoInstalar(){
-  var b = document.getElementById("btnApp");
-  if(b) b.classList.toggle("hidden", appInstalado());
-}
-async function instalarApp(){
-  if(appInstalado()){ alert("O app já está instalado neste aparelho. Abra pelo ícone na tela inicial."); return; }
-  if(deferredInstallPrompt){                 // Android/Chrome: instala DIRETO
-    deferredInstallPrompt.prompt();
-    try{ await deferredInstallPrompt.userChoice; }catch(_){}
-    deferredInstallPrompt = null; atualizarBotaoInstalar(); return;
-  }
-  if(isIOS()){
-    alert("Para instalar no iPhone/iPad (Safari):\n\n" +
-          "1. Toque no botão Compartilhar (quadrado com uma seta para cima).\n" +
-          "2. Escolha \"Adicionar à Tela de Início\".\n" +
-          "3. Confirme em \"Adicionar\".");
-    return;
-  }
-  alert("Para instalar o app:\n\n" +
-        "• Android (Chrome): toque no menu ⋮ e em \"Instalar app\".\n" +
-        "• Computador (Chrome/Edge): clique no ícone de instalar na barra de endereço.\n\n" +
-        "Se a opção não aparecer, recarregue a página uma vez com internet e tente de novo.");
-}
-document.getElementById("btnApp").addEventListener("click", instalarApp);
-window.addEventListener("beforeinstallprompt", function(e){
-  e.preventDefault(); deferredInstallPrompt = e; atualizarBotaoInstalar();
+document.getElementById("btnAjustarMeta").addEventListener("click", function(){
+  document.getElementById("painelMetas").classList.remove("oculto");
+  renderTabelaMetas();
 });
-window.addEventListener("appinstalled", function(){
-  deferredInstallPrompt = null;
-  var b = document.getElementById("btnApp"); if(b) b.classList.add("hidden");
-});
-/* service worker (shell offline + install) */
-if("serviceWorker" in navigator){
-  window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(e){ console.log("SW:", e); });
+function renderTabelaMetas(){
+  var tb=document.getElementById("tbodyMetas"); tb.innerHTML="";
+  var chaves=Object.keys(metas).sort().reverse();
+  if(chaves.length===0){ tb.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--cinza)">Nenhuma meta cadastrada.</td></tr>'; return; }
+  chaves.forEach(function(mk){
+    var per=periodoBR(mk), val=metas[mk];
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td>'+per+'</td><td>'+moeda(val)+'</td>'+
+      '<td style="text-align:right">'+
+      '<button class="acao-btn acao-edit" title="Editar">✏️</button>'+
+      '<button class="acao-btn acao-del" title="Excluir">🗑️</button></td>';
+    tr.querySelector(".acao-edit").onclick=function(){ abrirModalMeta(mk); };
+    tr.querySelector(".acao-del").onclick=function(){ excluirMeta(mk); };
+    tb.appendChild(tr);
   });
+}
+function abrirModalMeta(mkEditar){
+  var form=document.getElementById("formMeta"); form.reset();
+  document.getElementById("metaMsg").textContent="";
+  if(mkEditar){
+    document.getElementById("modalMetaTitulo").textContent="Editar meta";
+    document.getElementById("metaOriginal").value=mkEditar;
+    document.getElementById("metaPeriodo").value=mkEditar;   // yyyy-mm
+    document.getElementById("metaValor").value=metas[mkEditar];
+  }else{
+    document.getElementById("modalMetaTitulo").textContent="Incluir meta";
+    document.getElementById("metaOriginal").value="";
+  }
+  document.getElementById("modalMeta").classList.add("aberto");
+}
+function fecharModalMeta(){ document.getElementById("modalMeta").classList.remove("aberto"); }
+document.getElementById("btnIncluirMeta").addEventListener("click", function(){ abrirModalMeta(null); });
+
+document.getElementById("formMeta").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var original=document.getElementById("metaOriginal").value;        // yyyy-mm ou ""
+  var periodoMM=document.getElementById("metaPeriodo").value;        // yyyy-mm (input month)
+  var valor=parseFloat(document.getElementById("metaValor").value);
+  var msg=document.getElementById("metaMsg");
+  if(!periodoMM || isNaN(valor)){ msg.className="msg err"; msg.textContent="Preencha período e valor."; return; }
+  var periodoBRnovo = periodoMM.split("-")[1]+"/"+periodoMM.split("-")[0];  // mm/aaaa
+  var btn=document.getElementById("btnSalvarMeta"); var t=btn.textContent; btn.disabled=true; btn.textContent="Salvando…";
+  try{
+    if(original){
+      await apiMeta("editarMeta", { periodoOriginal: periodoBR(original), periodo: periodoBRnovo, meta: valor });
+    }else{
+      if(metas[periodoMM]!=null) throw new Error("Já existe meta para "+periodoBRnovo+". Use editar.");
+      await apiMeta("incluirMeta", { periodo: periodoBRnovo, meta: valor });
+    }
+    // atualiza local e recarrega do servidor
+    await recarregarMetas();
+    fecharModalMeta(); renderTabelaMetas(); if(mesSel) render();
+  }catch(err){ msg.className="msg err"; msg.textContent=err.message||"Erro ao salvar."; }
+  finally{ btn.disabled=false; btn.textContent=t; }
+});
+async function excluirMeta(mk){
+  if(!confirm("Excluir a meta de "+periodoBR(mk)+"?")) return;
+  try{
+    await apiMeta("excluirMeta", { periodo: periodoBR(mk) });
+    await recarregarMetas(); renderTabelaMetas(); if(mesSel) render();
+  }catch(err){ alert("Erro ao excluir: "+(err.message||err)); }
+}
+/* chama o Apps Script (grava na base_meta) */
+async function apiMeta(acao, payload){
+  if(!WEB_APP_URL){
+    throw new Error("Para gravar metas, configure a URL do Apps Script (WEB_APP_URL) no index.html.");
+  }
+  var r = await fetch(WEB_APP_URL, {
+    method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+    body: JSON.stringify({ acao: acao, payload: payload }), redirect:"follow"
+  });
+  var resp = await r.json();
+  if(resp && resp.ok===false) throw new Error(resp.erro||"Erro no servidor.");
+  if(resp && resp.dados) setMetasDeLista(resp.dados);   // usa a lista atualizada já retornada
+  return resp;
+}
+async function recarregarMetas(){
+  try{
+    if(WEB_APP_URL){
+      var resp=await apiMeta("listarMetas", {});
+      if(resp && resp.dados) setMetasDeLista(resp.dados);
+    }else{
+      var m=await carregarSheet(SHEET_META,"cbMetaR"); processarMetaGviz(m);
+    }
+  }catch(e){ /* mantém metas atuais */ }
 }
 
 /* ============================================================
-   INICIO
+   "BAIXAR O APP" (PWA) - instala direto
+   ============================================================ */
+var deferredInstallPrompt=null;
+function appInstalado(){ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true; }
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); }
+function atualizarBotaoInstalar(){ var b=document.getElementById("btnApp"); if(b) b.classList.toggle("hidden", appInstalado()); }
+async function instalarApp(){
+  if(appInstalado()){ alert("O app já está instalado neste aparelho. Abra pelo ícone na tela inicial."); return; }
+  if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); try{ await deferredInstallPrompt.userChoice; }catch(_){ } deferredInstallPrompt=null; atualizarBotaoInstalar(); return; }
+  if(isIOS()){ alert("Para instalar no iPhone/iPad (Safari):\n\n1. Toque em Compartilhar (quadrado com seta para cima).\n2. \"Adicionar à Tela de Início\".\n3. Confirme em \"Adicionar\"."); return; }
+  alert("Para instalar o app:\n\n• Android (Chrome): menu ⋮ e \"Instalar app\".\n• Computador (Chrome/Edge): ícone de instalar na barra de endereço.\n\nSe não aparecer, recarregue a página com internet e tente de novo.");
+}
+document.getElementById("btnApp").addEventListener("click", instalarApp);
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstallPrompt=e; atualizarBotaoInstalar(); });
+window.addEventListener("appinstalled", function(){ deferredInstallPrompt=null; var b=document.getElementById("btnApp"); if(b) b.classList.add("hidden"); });
+if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(e){ console.log("SW:",e); }); }); }
+
+/* ============================================================
+   CARREGAMENTO
    ============================================================ */
 function mostrarErro(msg){
   document.getElementById("carregando").style.display="none";
-  var e = document.getElementById("erro"); e.style.display="block";
-  e.innerHTML = "⚠️ "+msg+"<br><br>Verifique se as planilhas estão compartilhadas como "+
-                "<b>“qualquer pessoa com o link pode ver”</b>.";
+  var e=document.getElementById("erro"); e.style.display="block";
+  e.innerHTML="⚠️ "+msg+"<br><br>Verifique se as planilhas estão compartilhadas como <b>“qualquer pessoa com o link pode ver”</b>.";
 }
-Promise.all([
-  carregarSheet(SHEET_XML, "cbXML"),
-  carregarSheet(SHEET_META, "cbMeta")
-]).then(function(res){
-  processarXML(res[0]); processarMeta(res[1]);
+async function carregarTudo(){
+  var res=await Promise.all([ carregarSheet(SHEET_XML,"cbXML"), carregarSheet(SHEET_META,"cbMeta") ]);
+  processarXML(res[0]);
+  if(WEB_APP_URL){ await recarregarMetas(); } else { processarMetaGviz(res[1]); }
+}
+document.getElementById("btnAtualizar").addEventListener("click", async function(){
+  var b=this; var t=b.innerHTML; b.disabled=true; b.innerHTML='<span>↻</span><span class="txt">Atualizando…</span>';
+  try{ await carregarTudo(); montarSeletor(); render(); renderTabelaMetas(); }
+  catch(err){ alert("Não foi possível atualizar: "+(err.message||err)); }
+  finally{ b.disabled=false; b.innerHTML=t; }
+});
+
+carregarTudo().then(function(){
   if(!montarSeletor()) return;
   document.getElementById("carregando").style.display="none";
-  document.getElementById("painel").style.display="block";
+  document.getElementById("sec-geral").style.display="block";
   render();
-}).catch(function(err){ mostrarErro(err.message || "Não foi possível carregar os dados."); });
+}).catch(function(err){ mostrarErro(err.message||"Não foi possível carregar os dados."); });
 </script>
 </body>
 </html>

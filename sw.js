@@ -7,12 +7,12 @@
    - Troque a versao (v1 -> v2...) sempre que publicar uma mudanca, para
      o navegador baixar os arquivos novos.
    ============================================================ */
-const CACHE = "painel-mbk-v2";
+const CACHE = "painel-mbk-v4";
 
 const SHELL = [
   "./",
   "./index.html",
-  "./manifest.webmanifest",
+  "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-512-maskable.png",
