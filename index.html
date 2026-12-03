@@ -101,8 +101,18 @@
   .dois-cards > .painel-graf{margin-top:0;display:flex;flex-direction:column}
   .card-mapa{flex:1 1 360px;min-width:300px}
   .card-ranking{flex:1 1 360px;min-width:300px}
-  .mapa-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;justify-content:center;flex:1}
+  .mapa-wrap{position:relative;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;justify-content:center;flex:1}
   .mapa-svg{width:100%;max-width:430px;height:auto;flex:0 0 auto}
+  /* TOP 5 estados sobre o mapa (canto esquerdo) */
+  .top5{position:absolute;top:0;left:0;z-index:2;background:rgba(11,11,13,.72);
+    border:1px solid var(--linha);border-radius:12px;padding:10px 12px;backdrop-filter:blur(3px);min-width:150px}
+  .top5-tit{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza-2);margin-bottom:8px;font-weight:700}
+  .top5-item{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12.5px}
+  .top5-item + .top5-item{border-top:1px solid rgba(255,255,255,.05)}
+  .top5-pos{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:rgba(229,72,77,.18);
+    color:var(--vermelho-claro);font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center}
+  .top5-uf{font-weight:700;color:#fff;width:28px}
+  .top5-pct{margin-left:auto;color:var(--cinza);font-variant-numeric:tabular-nums}
   .mapa-svg path{stroke:#0b0b0d;stroke-width:.7;transition:fill .3s ease;cursor:default}
   .mapa-svg path:hover{stroke:#fff;stroke-width:1.1}
   .mapa-svg text{fill:#fff;font-weight:800;font-family:Arial,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2.4px;pointer-events:none}
@@ -157,7 +167,13 @@
   .modal{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.6)}
   .modal.aberto{display:flex}
   .modal .box{background:var(--card);border:1px solid var(--linha);border-radius:16px;max-width:400px;width:100%;padding:22px;box-shadow:var(--sombra)}
+  .modal .box.box-lg{max-width:560px}
   .modal h3{font-size:17px;color:#fff;margin-bottom:16px}
+  .box-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .box-cab h3{margin-bottom:0}
+  .box-cab-acoes{display:flex;align-items:center;gap:8px}
+  .box-x{background:var(--card-2);border:1px solid var(--linha);color:var(--cinza);border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:15px}
+  .box-x:hover{color:#fff;border-color:var(--vermelho)}
   .campo{margin-bottom:14px}
   .campo label{display:block;font-size:12.5px;color:var(--cinza);font-weight:600;margin-bottom:6px}
   .campo input{width:100%;height:42px;border:1px solid var(--linha);border-radius:10px;background:var(--card-2);color:#fff;padding:0 12px;font-size:14px}
@@ -258,6 +274,7 @@
           <h2>Mapa de vendas por estado</h2>
           <div class="sub" id="mapa_sub">Participação de cada estado nas notas emitidas no mês</div>
           <div class="mapa-wrap">
+            <div class="top5" id="top5"></div>
             <svg id="mapaSvg" class="mapa-svg" viewBox="0 0 613 639" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa do Brasil por estado"></svg>
           </div>
           <div class="leg-mini">
@@ -282,26 +299,32 @@
       <div class="cfg-card">
         <h3>⚙️ Configurações de Meta</h3>
         <p>Defina a meta de faturamento de cada período (mês). Esses valores alimentam o cartão de <b>Atingimento da Meta</b> na Visão Geral.</p>
-        <button class="btn-primario" id="btnAjustarMeta">Ajustar metas</button>
-      </div>
-
-      <div class="painel oculto" id="painelMetas">
-        <div class="cab">
-          <h3>Metas cadastradas</h3>
-          <button class="btn-primario" id="btnIncluirMeta">＋ Incluir</button>
-        </div>
-        <div style="overflow-x:auto">
-          <table class="tab">
-            <thead><tr><th>Período</th><th>Meta</th><th style="text-align:right">Ação</th></tr></thead>
-            <tbody id="tbodyMetas"></tbody>
-          </table>
-        </div>
+        <button class="btn-primario" id="btnAjustarMeta">Ajustar</button>
       </div>
     </section>
   </div>
 </main>
 
-<!-- MODAL META -->
+<!-- MODAL LISTA DE METAS (pop-up) -->
+<div class="modal" id="modalListaMetas">
+  <div class="box box-lg">
+    <div class="box-cab">
+      <h3>Metas cadastradas</h3>
+      <div class="box-cab-acoes">
+        <button class="btn-primario" id="btnIncluirMeta">＋ Incluir</button>
+        <button class="box-x" onclick="fecharListaMetas()" title="Fechar" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;max-height:60vh;overflow-y:auto">
+      <table class="tab">
+        <thead><tr><th>Período</th><th>Meta</th><th style="text-align:right">Ação</th></tr></thead>
+        <tbody id="tbodyMetas"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL META (incluir/editar) -->
 <div class="modal" id="modalMeta">
   <div class="box">
     <h3 id="modalMetaTitulo">Incluir meta</h3>
@@ -538,6 +561,23 @@ function echoGrafico(r){
   echoSet("echo_graf", t);
 }
 
+/* Top 5 estados do mês (posição, sigla, %) — sobreposto no canto esquerdo do mapa */
+function desenharTop5(r){
+  var box=document.getElementById("top5"); if(!box) return;
+  var ufs=Object.keys(r.porUF);
+  if(ufs.length===0){ box.innerHTML='<div class="top5-tit">Top 5 estados</div><div style="font-size:12px;color:var(--cinza)">—</div>'; return; }
+  var tot=0; ufs.forEach(function(u){ tot+=r.porUF[u]; });
+  ufs.sort(function(a,b){ return r.porUF[b]-r.porUF[a]; });
+  var h='<div class="top5-tit">Top 5 estados</div>';
+  ufs.slice(0,5).forEach(function(uf,i){
+    var pct=tot>0?(r.porUF[uf]/tot*100):0;
+    h+='<div class="top5-item"><span class="top5-pos">'+(i+1)+'</span>'+
+       '<span class="top5-uf">'+uf+'</span>'+
+       '<span class="top5-pct">'+pct.toFixed(1).replace(".",",")+'%</span></div>';
+  });
+  box.innerHTML=h;
+}
+
 /* Análise do mapa (participação por estado no mês) */
 function echoMapa(r){
   var ufs=Object.keys(r.porUF);
@@ -611,6 +651,7 @@ function render(){
   desenharGrafico(r.porDia);
   document.getElementById("graf_sub").textContent="Faturamento por dia — "+rotuloMes(mesSel);
   desenharMapa(r.porUF, r.qtd);
+  desenharTop5(r);
   desenharTabelaUF(mesSel);
   document.getElementById("mapa_sub").textContent="Participação de cada estado nas notas de "+rotuloMes(mesSel);
 
@@ -781,10 +822,14 @@ function fecharMenu(){ document.body.classList.remove("menu-aberto"); }
 /* ============================================================
    CONFIGURAÇÕES - METAS (ler/incluir/editar/excluir)
    ============================================================ */
-document.getElementById("btnAjustarMeta").addEventListener("click", function(){
-  document.getElementById("painelMetas").classList.remove("oculto");
+function abrirListaMetas(){
+  document.getElementById("modalListaMetas").classList.add("aberto");
   renderTabelaMetas();
-});
+}
+function fecharListaMetas(){ document.getElementById("modalListaMetas").classList.remove("aberto"); }
+document.getElementById("btnAjustarMeta").addEventListener("click", abrirListaMetas);
+/* fecha o pop-up clicando no fundo escuro */
+document.getElementById("modalListaMetas").addEventListener("click", function(e){ if(e.target===this) fecharListaMetas(); });
 function renderTabelaMetas(){
   var tb=document.getElementById("tbodyMetas"); tb.innerHTML="";
   var chaves=Object.keys(metas).sort().reverse();
