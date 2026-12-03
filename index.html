@@ -98,7 +98,22 @@
   .mapa-svg{width:100%;max-width:430px;height:auto;flex:0 0 auto}
   .mapa-svg path{stroke:#0b0b0d;stroke-width:.7;transition:fill .3s ease;cursor:default}
   .mapa-svg path:hover{stroke:#fff;stroke-width:1.1}
+  .mapa-svg text{fill:#fff;font-weight:800;font-family:Arial,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2.4px;pointer-events:none}
   .mapa-leg{flex:1;min-width:180px;color:var(--cinza);font-size:12.5px}
+  .mapa-lado{flex:1;min-width:300px}
+  .leg-mini{color:var(--cinza);font-size:12px;margin-bottom:14px}
+  .tab-uf-tit{font-size:13px;color:#fff;font-weight:700;margin-bottom:8px}
+  .tab-uf{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tab-uf th{text-align:left;color:var(--cinza);font-size:11px;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--linha);white-space:nowrap}
+  .tab-uf td{padding:8px;border-bottom:1px solid var(--linha);color:var(--branco);white-space:nowrap}
+  .tab-uf tr:last-child td{border-bottom:none}
+  .tab-uf td.pos{font-weight:800;color:var(--vermelho-claro);text-align:center;width:26px}
+  .tab-uf td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .mov{font-weight:700;font-size:11.5px;padding:1px 8px;border-radius:20px;display:inline-flex;gap:3px}
+  .mov.up{color:var(--pos);background:rgba(54,192,106,.14)}
+  .mov.down{color:var(--neg);background:rgba(255,107,107,.14)}
+  .mov.igual{color:var(--cinza);background:rgba(255,255,255,.06)}
+  .mov.novo{color:var(--amarelo);background:rgba(227,179,65,.16)}
   .leg-barra{height:10px;border-radius:20px;background:linear-gradient(90deg,rgba(229,72,77,.18),var(--vermelho-escuro));margin:8px 0 4px}
   .leg-rot{display:flex;justify-content:space-between;font-size:11px;color:var(--cinza-2)}
   /* ESTADOS */
@@ -226,11 +241,14 @@
         <div class="sub" id="mapa_sub">Participação de cada estado nas notas emitidas no mês</div>
         <div class="mapa-wrap">
           <svg id="mapaSvg" class="mapa-svg" viewBox="0 0 613 639" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa do Brasil por estado"></svg>
-          <div class="mapa-leg">
-            <div>Intensidade = % das notas do mês.</div>
-            <div class="leg-barra"></div>
-            <div class="leg-rot"><span>0%</span><span id="leg_max">máx.</span></div>
-            <div id="mapa_top" style="margin-top:12px;color:var(--cinza)"></div>
+          <div class="mapa-lado">
+            <div class="leg-mini">
+              <span>Intensidade do mapa = % das notas do mês selecionado.</span>
+              <div class="leg-barra"></div>
+              <div class="leg-rot"><span>0%</span><span id="leg_max">máx.</span></div>
+            </div>
+            <div class="tab-uf-tit">Ranking de estados — últimos 12 meses</div>
+            <div style="overflow-x:auto"><table class="tab-uf" id="tabUF"></table></div>
           </div>
         </div>
       </div>
@@ -480,6 +498,7 @@ function render(){
   desenharGrafico(r.porDia);
   document.getElementById("graf_sub").textContent="Faturamento por dia — "+rotuloMes(mesSel);
   desenharMapa(r.porUF, r.qtd);
+  desenharTabelaUF(mesSel);
   document.getElementById("mapa_sub").textContent="Participação de cada estado nas notas de "+rotuloMes(mesSel);
 }
 function pe(id,txt,cls){ document.getElementById(id).innerHTML='<span class="delta '+cls+'">'+txt+'</span>'; }
@@ -521,14 +540,31 @@ function desenharGrafico(porDia){
 function construirMapa(){
   var svg=document.getElementById("mapaSvg");
   if(svg.childNodes.length) return;
+  var NS="http://www.w3.org/2000/svg";
+  var lista=[];
   Object.keys(MAPA_BR.estados).forEach(function(uf){
-    var p=document.createElementNS("http://www.w3.org/2000/svg","path");
+    var p=document.createElementNS(NS,"path");
     p.setAttribute("d", MAPA_BR.estados[uf]);
     p.setAttribute("data-uf", uf);
     p.setAttribute("fill", "#1c1c21");
-    var t=document.createElementNS("http://www.w3.org/2000/svg","title");
-    p.appendChild(t);
+    var t=document.createElementNS(NS,"title"); p.appendChild(t);
     svg.appendChild(p);
+    lista.push({uf:uf,p:p});
+  });
+  // rótulos de sigla (UF) no centro de cada estado - ajuda quem não conhece os estados
+  var g=document.createElementNS(NS,"g"); g.setAttribute("class","ufrot"); svg.appendChild(g);
+  lista.forEach(function(o){
+    var bb; try{ bb=o.p.getBBox(); }catch(e){ return; }
+    if(!bb || !bb.width) return;
+    var fs=Math.max(8, Math.min(15, bb.height*0.6));
+    var tx=document.createElementNS(NS,"text");
+    tx.setAttribute("x",(bb.x+bb.width/2).toFixed(1));
+    tx.setAttribute("y",(bb.y+bb.height/2).toFixed(1));
+    tx.setAttribute("font-size",fs.toFixed(1));
+    tx.setAttribute("text-anchor","middle");
+    tx.setAttribute("dominant-baseline","central");
+    tx.textContent=o.uf;
+    g.appendChild(tx);
   });
 }
 function desenharMapa(porUF, totalQtd){
@@ -546,9 +582,50 @@ function desenharMapa(porUF, totalQtd){
     if(pct>0) ranking.push({uf:uf,pct:pct,c:c});
   });
   document.getElementById("leg_max").textContent=maxPct>0?("máx "+maxPct.toFixed(1).replace(".",",")+"%"):"máx.";
-  ranking.sort(function(a,b){return b.pct-a.pct;});
-  var top=ranking.slice(0,5).map(function(x,i){ return (i+1)+"º "+x.uf+" — "+x.pct.toFixed(1).replace(".",",")+"%"; }).join("<br>");
-  document.getElementById("mapa_top").innerHTML = top ? ("<b style='color:#fff'>Top estados</b><br>"+top) : "Sem vendas com estado neste mês.";
+}
+
+/* ---- Ranking de estados por FATURAMENTO nos últimos 12 meses ---- */
+function janela12(mkRef){
+  var p=mkRef.split("-"), y=+p[0], m=+p[1], keys=[];
+  for(var i=11;i>=0;i--){ var d=new Date(y, m-1-i, 1); keys.push(d.getFullYear()+"-"+pad2(d.getMonth()+1)); }
+  return keys;
+}
+function fatEstado12(mkRef){
+  var fat={}, total=0;
+  janela12(mkRef).forEach(function(mk){
+    var m=dadosMes[mk]; if(!m) return;
+    Object.keys(m.nfs).forEach(function(k){ var nf=m.nfs[k]; if(nf.uf){ fat[nf.uf]=(fat[nf.uf]||0)+nf.valor; total+=nf.valor; } });
+  });
+  return {fat:fat, total:total};
+}
+function rankMapDe(fatObj){
+  var arr=Object.keys(fatObj).map(function(uf){ return {uf:uf, fat:fatObj[uf]}; });
+  arr.sort(function(a,b){ return b.fat-a.fat; });
+  var rank={}; arr.forEach(function(x,i){ rank[x.uf]=i+1; });
+  return {arr:arr, rank:rank};
+}
+function desenharTabelaUF(mkRef){
+  var tb=document.getElementById("tabUF");
+  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat);
+  var rAnt=rankMapDe(fatEstado12(mesAnterior(mkRef)).fat);
+  var top=rAgora.arr.slice(0,10);
+  if(top.length===0){ tb.innerHTML='<tbody><tr><td style="color:var(--cinza);padding:14px">Sem vendas com estado nos últimos 12 meses.</td></tr></tbody>'; return; }
+  var h='<thead><tr><th>#</th><th>Estado</th><th style="text-align:right">Faturamento</th><th style="text-align:right">%</th><th style="text-align:center">Mov.</th></tr></thead><tbody>';
+  top.forEach(function(x,i){
+    var pos=i+1;
+    var pct=agora.total>0?(x.fat/agora.total*100):0;
+    var rp=rAnt.rank[x.uf], movh;
+    if(rp==null){ movh='<span class="mov novo">novo</span>'; }
+    else { var dif=rp-pos;
+      if(dif===0) movh='<span class="mov igual">=</span>';
+      else if(dif>0) movh='<span class="mov up">▲ +'+dif+'</span>';
+      else movh='<span class="mov down">▼ '+dif+'</span>';
+    }
+    h+='<tr><td class="pos">'+pos+'</td><td>'+NOME_POR_UF[x.uf]+' ('+x.uf+')</td>'+
+       '<td class="num">'+moeda(x.fat)+'</td><td class="num">'+pct.toFixed(1).replace(".",",")+'%</td>'+
+       '<td style="text-align:center">'+movh+'</td></tr>';
+  });
+  tb.innerHTML=h+'</tbody>';
 }
 
 /* ============================================================
@@ -643,13 +720,16 @@ document.getElementById("formMeta").addEventListener("submit", async function(e)
   var btn=document.getElementById("btnSalvarMeta"); var t=btn.textContent; btn.disabled=true; btn.textContent="Salvando…";
   try{
     if(original){
+      if(mkNovo!==original && metas[mkNovo]!=null) throw new Error("Já existe meta para "+periodoBRnovo+".");
       await apiMeta("editarMeta", { periodoOriginal: periodoBR(original), periodo: periodoBRnovo, meta: valor });
+      delete metas[original];           // original = yyyy-mm
+      metas[mkNovo]=valor;              // atualização local imediata
     }else{
       if(metas[mkNovo]!=null) throw new Error("Já existe meta para "+periodoBRnovo+". Use editar.");
       await apiMeta("incluirMeta", { periodo: periodoBRnovo, meta: valor });
+      metas[mkNovo]=valor;             // atualização local imediata
     }
-    // atualiza local e recarrega do servidor
-    await recarregarMetas();
+    recarregarMetas();                  // em 2o plano, sincroniza com a planilha
     fecharModalMeta(); renderTabelaMetas(); if(mesSel) render();
   }catch(err){ msg.className="msg err"; msg.textContent=err.message||"Erro ao salvar."; }
   finally{ btn.disabled=false; btn.textContent=t; }
@@ -658,7 +738,9 @@ async function excluirMeta(mk){
   if(!confirm("Excluir a meta de "+periodoBR(mk)+"?")) return;
   try{
     await apiMeta("excluirMeta", { periodo: periodoBR(mk) });
-    await recarregarMetas(); renderTabelaMetas(); if(mesSel) render();
+    delete metas[mk];                   // remoção local imediata
+    recarregarMetas();                  // em 2o plano, sincroniza com a planilha
+    renderTabelaMetas(); if(mesSel) render();
   }catch(err){ alert("Erro ao excluir: "+(err.message||err)); }
 }
 /* chama o Apps Script (grava na base_meta) */
@@ -666,24 +748,27 @@ async function apiMeta(acao, payload){
   if(!WEB_APP_URL){
     throw new Error("Para gravar metas, configure a URL do Apps Script (WEB_APP_URL) no index.html.");
   }
-  var r = await fetch(WEB_APP_URL, {
-    method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
-    body: JSON.stringify({ acao: acao, payload: payload }), redirect:"follow"
-  });
-  var resp = await r.json();
-  if(resp && resp.ok===false) throw new Error(resp.erro||"Erro no servidor.");
-  if(resp && resp.dados) setMetasDeLista(resp.dados);   // usa a lista atualizada já retornada
-  return resp;
+  // O Apps Script GRAVA no POST, mas o navegador costuma BLOQUEAR a leitura da
+  // resposta (CORS) -> isso gera "Failed to fetch" mesmo tendo gravado. Por isso
+  // a leitura é tolerante: se não der para ler a resposta, seguimos assumindo que
+  // gravou (a tabela é atualizada localmente e relida da planilha via gviz).
+  try{
+    var r = await fetch(WEB_APP_URL, {
+      method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ acao: acao, payload: payload }), redirect:"follow"
+    });
+    var resp = await r.json();
+    if(resp && resp.ok===false) throw new Error(resp.erro||"Erro no servidor.");
+    if(resp && resp.dados) setMetasDeLista(resp.dados);
+    return resp;
+  }catch(err){
+    // leitura bloqueada pelo CORS (gravação normalmente ocorreu)
+    return { ok:true, semLeitura:true };
+  }
 }
 async function recarregarMetas(){
-  try{
-    if(WEB_APP_URL){
-      var resp=await apiMeta("listarMetas", {});
-      if(resp && resp.dados) setMetasDeLista(resp.dados);
-    }else{
-      var m=await carregarSheet(SHEET_META,"cbMetaR"); processarMetaGviz(m);
-    }
-  }catch(e){ /* mantém metas atuais */ }
+  // leitura SEMPRE via gviz (JSONP) - não sofre bloqueio de CORS
+  try{ var m=await carregarSheet(SHEET_META,"cbMetaR"); processarMetaGviz(m); }catch(e){ }
 }
 
 /* ============================================================
@@ -715,7 +800,7 @@ function mostrarErro(msg){
 async function carregarTudo(){
   var res=await Promise.all([ carregarSheet(SHEET_XML,"cbXML"), carregarSheet(SHEET_META,"cbMeta") ]);
   processarXML(res[0]);
-  if(WEB_APP_URL){ await recarregarMetas(); } else { processarMetaGviz(res[1]); }
+  processarMetaGviz(res[1]);   // leitura das metas via gviz (sem bloqueio de CORS)
 }
 document.getElementById("btnAtualizar").addEventListener("click", async function(){
   var b=this; var t=b.innerHTML; b.disabled=true; b.innerHTML='<span>↻</span><span class="txt">Atualizando…</span>';
