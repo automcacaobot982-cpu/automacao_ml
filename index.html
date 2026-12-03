@@ -97,14 +97,18 @@
   .graf-dias{display:flex;gap:7px;margin-top:6px}
   .gday{width:40px;flex:0 0 40px;text-align:center;font-size:11px;color:var(--cinza);font-weight:600}
   /* MAPA (cartograma) */
-  .mapa-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .dois-cards{display:flex;gap:16px;align-items:stretch;margin-top:16px;flex-wrap:wrap}
+  .dois-cards > .painel-graf{margin-top:0;display:flex;flex-direction:column}
+  .card-mapa{flex:1 1 360px;min-width:300px}
+  .card-ranking{flex:1 1 360px;min-width:300px}
+  .mapa-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;justify-content:center;flex:1}
   .mapa-svg{width:100%;max-width:430px;height:auto;flex:0 0 auto}
   .mapa-svg path{stroke:#0b0b0d;stroke-width:.7;transition:fill .3s ease;cursor:default}
   .mapa-svg path:hover{stroke:#fff;stroke-width:1.1}
   .mapa-svg text{fill:#fff;font-weight:800;font-family:Arial,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2.4px;pointer-events:none}
   .mapa-leg{flex:1;min-width:180px;color:var(--cinza);font-size:12.5px}
   .mapa-lado{flex:1;min-width:300px}
-  .leg-mini{color:var(--cinza);font-size:12px;margin-bottom:14px}
+  .leg-mini{color:var(--cinza);font-size:12px;margin-top:14px}
   .tab-uf-tit{font-size:13px;color:#fff;font-weight:700;margin-bottom:8px}
   .tab-uf{width:100%;border-collapse:collapse;font-size:12.5px}
   .tab-uf th{text-align:left;color:var(--cinza);font-size:11px;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--linha);white-space:nowrap}
@@ -119,6 +123,15 @@
   .mov.novo{color:var(--amarelo);background:rgba(227,179,65,.16)}
   .leg-barra{height:10px;border-radius:20px;background:linear-gradient(90deg,rgba(229,72,77,.18),var(--vermelho-escuro));margin:8px 0 4px}
   .leg-rot{display:flex;justify-content:space-between;font-size:11px;color:var(--cinza-2)}
+  /* DICAS DO CONSULTOR ECHO-BOT */
+  .echo{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;
+    background:linear-gradient(180deg,rgba(229,72,77,.07),rgba(255,255,255,.02));
+    border:1px solid var(--linha);border-left:3px solid var(--vermelho);border-radius:12px}
+  .echo-ic{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:rgba(229,72,77,.16);
+    display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
+  .echo-txt{font-size:12.5px;line-height:1.5;color:var(--cinza)}
+  .echo-txt b{color:var(--vermelho-claro);font-weight:700}
+  .echo-txt .dado{color:#fff;font-weight:600}
   /* ESTADOS */
   .aviso{padding:30px;text-align:center;color:var(--cinza);font-size:14px}
   .spin{width:30px;height:30px;border:3px solid var(--linha);border-top-color:var(--vermelho); border-radius:50%;animation:gira .8s linear infinite;margin:30px auto}
@@ -237,22 +250,29 @@
         <h2>Faturamento diário</h2>
         <div class="sub" id="graf_sub">Acompanhamento dia a dia do mês selecionado</div>
         <div class="graf-scroll"><div class="graf" id="graf"></div></div>
+        <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_graf"><b>Dicas do Consultor Echo-Bot:</b> —</div></div>
       </div>
 
-      <div class="painel-graf">
-        <h2>Vendas por estado</h2>
-        <div class="sub" id="mapa_sub">Participação de cada estado nas notas emitidas no mês</div>
-        <div class="mapa-wrap">
-          <svg id="mapaSvg" class="mapa-svg" viewBox="0 0 613 639" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa do Brasil por estado"></svg>
-          <div class="mapa-lado">
-            <div class="leg-mini">
-              <span>Intensidade do mapa = % das notas do mês selecionado.</span>
-              <div class="leg-barra"></div>
-              <div class="leg-rot"><span>0%</span><span id="leg_max">máx.</span></div>
-            </div>
-            <div class="tab-uf-tit">Ranking de estados — últimos 12 meses</div>
-            <div style="overflow-x:auto"><table class="tab-uf" id="tabUF"></table></div>
+      <div class="dois-cards">
+        <div class="painel-graf card-mapa">
+          <h2>Mapa de vendas por estado</h2>
+          <div class="sub" id="mapa_sub">Participação de cada estado nas notas emitidas no mês</div>
+          <div class="mapa-wrap">
+            <svg id="mapaSvg" class="mapa-svg" viewBox="0 0 613 639" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa do Brasil por estado"></svg>
           </div>
+          <div class="leg-mini">
+            <span>Intensidade do mapa = % das notas do mês selecionado.</span>
+            <div class="leg-barra"></div>
+            <div class="leg-rot"><span>0%</span><span id="leg_max">máx.</span></div>
+          </div>
+          <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_mapa"><b>Dicas do Consultor Echo-Bot:</b> —</div></div>
+        </div>
+
+        <div class="painel-graf card-ranking">
+          <h2>Ranking de estados</h2>
+          <div class="sub" id="rank_sub">10 estados com maior faturamento — últimos 12 meses</div>
+          <div style="overflow-x:auto"><table class="tab-uf" id="tabUF"></table></div>
+          <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_rank"><b>Dicas do Consultor Echo-Bot:</b> —</div></div>
         </div>
       </div>
     </section>
@@ -470,10 +490,100 @@ function montarDelta(p){
   var seta=p>0.05?"▲":(p<-0.05?"▼":"■");
   return {txt:seta+" "+Math.abs(p).toFixed(1).replace(".",",")+"%",cls:cls};
 }
+/* delta em pontos percentuais (p.p.) - usado no rodape do cartao de Meta */
+function montarDeltaPP(pp){
+  var cls=pp>0.05?"pos":(pp<-0.05?"neg":"neutro");
+  var seta=pp>0.05?"▲":(pp<-0.05?"▼":"■");
+  return {txt:seta+" "+Math.abs(pp).toFixed(1).replace(".",",")+" p.p.",cls:cls};
+}
+/* comparativo da META em p.p.: % de atingimento do mes atual vs. % de atingimento
+   do mes anterior (ambos sobre a meta vigente de cada mes). */
+function compMetaPP(atingAtual, fatAnt, metaAnt){
+  if(fatAnt==null || !metaAnt || metaAnt<=0) return {txt:"sem mês anterior",cls:"neutro"};
+  var atingAnt=fatAnt/metaAnt*100;
+  return montarDeltaPP(atingAtual-atingAnt);
+}
 
 /* ============================================================
    RENDER - VISÃO GERAL
    ============================================================ */
+/* ============================================================
+   DICAS DO CONSULTOR ECHO-BOT — análises automáticas do mês
+   (calculadas no próprio painel a partir dos números do mês de referência)
+   ============================================================ */
+function echoSet(id, html){ var e=document.getElementById(id); if(e) e.innerHTML='<b>Dicas do Consultor Echo-Bot:</b> '+html; }
+function _d(t){ return '<span class="dado">'+t+'</span>'; }
+
+/* Análise do gráfico de faturamento diário */
+function echoGrafico(r){
+  var dias=Object.keys(r.porDia).map(Number);
+  if(dias.length===0){ echoSet("echo_graf","ainda não há faturamento lançado neste mês."); return; }
+  var vals=dias.map(function(d){ return r.porDia[d]; });
+  var soma=vals.reduce(function(a,b){return a+b;},0);
+  var media=soma/vals.length;
+  var acima=vals.filter(function(v){return v>=media;}).length;
+  var abaixo=vals.length-acima;
+  // dia de pico
+  var dPico=dias[0], vPico=r.porDia[dPico];
+  dias.forEach(function(d){ if(r.porDia[d]>vPico){ vPico=r.porDia[d]; dPico=d; } });
+  var pctPico=soma>0?(vPico/soma*100):0;
+  var t="o faturamento diário médio do mês ficou em "+_d(moeda(media))+". ";
+  t+="O melhor dia foi "+_d("dia "+dPico)+", com "+_d(moeda(vPico))+
+     " ("+_d(pctPico.toFixed(1).replace(".",",")+"%")+" do mês). ";
+  if(acima>=abaixo)
+    t+=_d(acima+" dia(s)")+" ficaram acima da média — desempenho bem distribuído ao longo do mês.";
+  else
+    t+="apenas "+_d(acima+" dia(s)")+" superaram a média, enquanto "+_d(abaixo+" dia(s)")+
+       " ficaram abaixo: as vendas estão concentradas em poucos dias fortes. Vale distribuir melhor os esforços comerciais ao longo do mês.";
+  echoSet("echo_graf", t);
+}
+
+/* Análise do mapa (participação por estado no mês) */
+function echoMapa(r){
+  var ufs=Object.keys(r.porUF);
+  if(ufs.length===0){ echoSet("echo_mapa","nenhuma nota com estado identificado neste mês."); return; }
+  var tot=0; ufs.forEach(function(u){ tot+=r.porUF[u]; });
+  ufs.sort(function(a,b){ return r.porUF[b]-r.porUF[a]; });
+  var l1=ufs[0], p1=tot>0?(r.porUF[l1]/tot*100):0;
+  var top3=ufs.slice(0,3), somaTop3=0; top3.forEach(function(u){ somaTop3+=r.porUF[u]; });
+  var pTop3=tot>0?(somaTop3/tot*100):0;
+  var t=_d(NOME_POR_UF[l1]+" ("+l1+")")+" lidera as vendas do mês, com "+
+        _d(p1.toFixed(1).replace(".",",")+"%")+" das notas. ";
+  t+="Os "+_d("3 maiores estados")+" concentram "+_d(pTop3.toFixed(1).replace(".",",")+"%")+" do total";
+  if(pTop3>=70) t+=" — forte concentração geográfica. Expandir para novas praças reduz o risco de depender de poucas regiões.";
+  else if(ufs.length>=8) t+=", com boa capilaridade entre "+_d(ufs.length+" estados")+". Carteira bem pulverizada.";
+  else t+=".";
+  echoSet("echo_mapa", t);
+}
+
+/* Análise da tabela de ranking (12 meses) */
+function echoRanking(mkRef){
+  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat);
+  var top=rAgora.arr.slice(0,10);
+  if(top.length===0){ echoSet("echo_rank","sem vendas com estado nos últimos 12 meses."); return; }
+  var rAnt=rankMapDe(fatEstado12(mesAnterior(mkRef)).fat);
+  var lider=top[0], pLider=agora.total>0?(lider.fat/agora.total*100):0;
+  // maior subida e maior queda
+  var subiu=null, caiu=null, novos=[];
+  top.forEach(function(x,i){
+    var pos=i+1, rp=rAnt.rank[x.uf];
+    if(rp==null){ novos.push(x.uf); return; }
+    var dif=rp-pos;
+    if(dif>0 && (!subiu || dif>subiu.dif)) subiu={uf:x.uf,dif:dif};
+    if(dif<0 && (!caiu || dif<caiu.dif)) caiu={uf:x.uf,dif:dif};
+  });
+  var t="na janela de 12 meses até "+_d(rotuloMes(mkRef))+", "+
+        _d(NOME_POR_UF[lider.uf]+" ("+lider.uf+")")+" é o maior mercado, com "+
+        _d(moeda(lider.fat))+" ("+_d(pLider.toFixed(1).replace(".",",")+"%")+" do total). ";
+  var destaques=[];
+  if(subiu) destaques.push(_d(NOME_POR_UF[subiu.uf]+" ("+subiu.uf+")")+" subiu "+_d("+"+subiu.dif+" posição(ões)"));
+  if(novos.length) destaques.push(_d(novos.map(function(u){return u;}).join(", "))+" entrou(aram) no top 10");
+  if(caiu) destaques.push(_d(NOME_POR_UF[caiu.uf]+" ("+caiu.uf+")")+" recuou "+_d(caiu.dif+" posição(ões)"));
+  if(destaques.length) t+="Destaques vs. mês anterior: "+destaques.join("; ")+".";
+  else t+="O ranking manteve-se estável em relação ao mês anterior.";
+  echoSet("echo_rank", t);
+}
+
 function render(){
   if(!mesSel) return;
   var mkAnt=mesAnterior(mesSel), diaRef=diaRefDe(mesSel), diasSel=diasNoMes(mesSel);
@@ -493,7 +603,7 @@ function render(){
   document.getElementById("barra_meta").style.width=Math.min(ating,100)+"%";
   document.getElementById("meta_fat").textContent=moeda(r.fat);
   document.getElementById("meta_alvo").textContent="Meta: "+(meta>0?moeda(meta):"—");
-  peComp("pe_meta", compProp(r.fat, ra?ra.fat:null, diasSel, diaRef), "vs. ritmo do mês anterior");
+  peComp("pe_meta", compMetaPP(ating, ra?ra.fat:null, metas[mkAnt]||0), "vs. atingimento do mês anterior");
 
   document.getElementById("v_qtd").textContent=fmtN.format(r.qtd);
   peComp("pe_qtd", compProp(r.qtd, ra?ra.qtd:null, diasSel, diaRef), "vs. ritmo do mês anterior");
@@ -503,6 +613,10 @@ function render(){
   desenharMapa(r.porUF, r.qtd);
   desenharTabelaUF(mesSel);
   document.getElementById("mapa_sub").textContent="Participação de cada estado nas notas de "+rotuloMes(mesSel);
+
+  echoGrafico(r);
+  echoMapa(r);
+  echoRanking(mesSel);
 }
 function pe(id,txt,cls){ document.getElementById(id).innerHTML='<span class="delta '+cls+'">'+txt+'</span>'; }
 function peComp(id,c,leg){ document.getElementById(id).innerHTML='<span class="delta '+c.cls+'">'+c.txt+'</span> <span>'+leg+'</span>'; }
