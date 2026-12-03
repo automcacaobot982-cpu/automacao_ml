@@ -7,17 +7,17 @@
    - Troque a versao (v1 -> v2...) sempre que publicar uma mudanca, para
      o navegador baixar os arquivos novos.
    ============================================================ */
-const CACHE = "painel-mbk-v4";
+const CACHE = "painel-mbk-v6";
 
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png",
-  "./icons/apple-touch-icon.png",
-  "./icons/favicon-48.png"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-512-maskable.png",
+  "./apple-touch-icon.png",
+  "./favicon-48.png"
 ];
 
 self.addEventListener("install", (e) => {
