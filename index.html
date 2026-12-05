@@ -89,6 +89,13 @@
   .painel-graf{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); box-shadow:var(--sombra);padding:18px 18px 10px;margin-top:16px}
   .painel-graf h2{font-size:15px;font-weight:700;margin-bottom:2px;color:#fff}
   .painel-graf .sub{font-size:12.5px;color:var(--cinza);margin:0 0 10px}
+  .graf-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  /* botões segmentados Diário / Mensal / Anual */
+  .seg{display:inline-flex;background:var(--card-2);border:1px solid var(--linha);border-radius:10px;padding:3px;gap:2px;flex:0 0 auto}
+  .seg-btn{background:transparent;border:none;color:var(--cinza);font-size:12.5px;font-weight:600;
+    padding:7px 14px;border-radius:8px;cursor:pointer;transition:all .15s}
+  .seg-btn:hover{color:#fff}
+  .seg-btn.ativo{background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro));color:#fff;box-shadow:0 2px 8px rgba(229,72,77,.3)}
   .graf-scroll{overflow-x:auto;padding-bottom:8px}
   .graf-inner{padding-top:4px}
   .graf-plot{position:relative;height:210px}
@@ -314,8 +321,17 @@
       </div>
 
       <div class="painel-graf">
-        <h2>Faturamento diário</h2>
-        <div class="sub" id="graf_sub">Acompanhamento dia a dia do mês selecionado</div>
+        <div class="graf-cab">
+          <div>
+            <h2>Faturamento</h2>
+            <div class="sub" id="graf_sub">Acompanhamento dia a dia do mês selecionado</div>
+          </div>
+          <div class="seg" id="segGraf">
+            <button class="seg-btn ativo" data-modo="dia">Diário</button>
+            <button class="seg-btn" data-modo="mes">Mensal</button>
+            <button class="seg-btn" data-modo="ano">Anual</button>
+          </div>
+        </div>
         <div class="graf-scroll"><div class="graf" id="graf"></div></div>
         <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_graf"><b>Dicas do Echo-Bot:</b> —</div></div>
       </div>
@@ -496,6 +512,7 @@ function carregarSheet(id, cb){
    ESTADO / PROCESSAMENTO
    ============================================================ */
 var dadosMes={}, metas={}, mesSel=null;
+var modoGraf="dia";   // "dia" | "mes" | "ano" (gráfico de Faturamento)
 var hoje=new Date();
 function mesCorrenteKey(){ return hoje.getFullYear()+"-"+pad2(hoje.getMonth()+1); }
 
@@ -588,27 +605,26 @@ function compMetaPP(atingAtual, fatAnt, metaAnt){
 function echoSet(id, html){ var e=document.getElementById(id); if(e) e.innerHTML='<b>Dicas do Echo-Bot:</b> '+html; }
 function _d(t){ return '<span class="dado">'+t+'</span>'; }
 
-/* Análise do gráfico de faturamento diário */
-function echoGrafico(r){
-  var dias=Object.keys(r.porDia).map(Number);
-  if(dias.length===0){ echoSet("echo_graf","ainda não há faturamento lançado neste mês."); return; }
-  var vals=dias.map(function(d){ return r.porDia[d]; });
-  var soma=vals.reduce(function(a,b){return a+b;},0);
-  var media=soma/vals.length;
-  var acima=vals.filter(function(v){return v>=media;}).length;
-  var abaixo=vals.length-acima;
-  // dia de pico
-  var dPico=dias[0], vPico=r.porDia[dPico];
-  dias.forEach(function(d){ if(r.porDia[d]>vPico){ vPico=r.porDia[d]; dPico=d; } });
-  var pctPico=soma>0?(vPico/soma*100):0;
-  var t="o faturamento diário médio do mês ficou em "+_d(moeda(media))+". ";
-  t+="O melhor dia foi "+_d("dia "+dPico)+", com "+_d(moeda(vPico))+
-     " ("+_d(pctPico.toFixed(1).replace(".",",")+"%")+" do mês). ";
+/* Análise do gráfico de faturamento — adapta-se ao modo (dia/mês/ano) */
+function echoGrafico(){
+  var s=serieGrafico(modoGraf);
+  var ativos=s.pontos.filter(function(p){ return p.valor>0; });
+  var U=s.unidade, Up=(U==="mês"?"meses":U+"s");    // singular/plural do rótulo
+  if(ativos.length===0){ echoSet("echo_graf","ainda não há faturamento lançado neste período."); return; }
+  var soma=ativos.reduce(function(a,p){return a+p.valor;},0);
+  var media=soma/ativos.length;
+  var acima=ativos.filter(function(p){return p.valor>=media;}).length;
+  var abaixo=ativos.length-acima;
+  var pico=ativos[0]; ativos.forEach(function(p){ if(p.valor>pico.valor) pico=p; });
+  var pctPico=soma>0?(pico.valor/soma*100):0;
+  var t="o faturamento médio por "+U+" ficou em "+_d(moeda(media))+". ";
+  t+="O melhor "+U+" foi "+_d(pico.rot)+", com "+_d(moeda(pico.valor))+
+     " ("+_d(pctPico.toFixed(1).replace(".",",")+"%")+" do total). ";
   if(acima>=abaixo)
-    t+=_d(acima+" dia(s)")+" ficaram acima da média — desempenho bem distribuído ao longo do mês.";
+    t+=_d(acima+" "+Up)+" ficaram acima da média — desempenho bem distribuído.";
   else
-    t+="apenas "+_d(acima+" dia(s)")+" superaram a média, enquanto "+_d(abaixo+" dia(s)")+
-       " ficaram abaixo: as vendas estão concentradas em poucos dias fortes. Vale distribuir melhor os esforços comerciais ao longo do mês.";
+    t+="apenas "+_d(acima+" "+Up)+" superaram a média, enquanto "+_d(abaixo+" "+Up)+
+       " ficaram abaixo: o faturamento está concentrado em poucos períodos fortes.";
   echoSet("echo_graf", t);
 }
 
@@ -701,14 +717,13 @@ function render(){
   document.getElementById("v_qtd").textContent=fmtN.format(r.qtd);
   peComp("pe_qtd", compProp(r.qtd, ra?ra.qtd:null, diasSel, diaRef), "vs. ritmo do mês anterior");
 
-  desenharGrafico(r.porDia);
-  document.getElementById("graf_sub").textContent="Faturamento por dia — "+rotuloMes(mesSel);
+  desenharGrafico();   // usa modoGraf (dia/mes/ano) e ajusta o subtítulo sozinho
   desenharMapa(r.porUF, r.qtd);
   desenharTop5(r);
   desenharTabelaUF(mesSel);
   document.getElementById("mapa_sub").textContent="Participação de cada estado nas notas de "+rotuloMes(mesSel);
 
-  echoGrafico(r);
+  echoGrafico();
   echoMapa(r);
   echoRanking(mesSel);
 }
@@ -716,17 +731,50 @@ function pe(id,txt,cls){ document.getElementById(id).innerHTML='<span class="del
 function peComp(id,c,leg){ document.getElementById(id).innerHTML='<span class="delta '+c.cls+'">'+c.txt+'</span> <span>'+leg+'</span>'; }
 
 function moedaC(v){ return "R$"+(v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function desenharGrafico(porDia){
+
+/* ---- monta a série do gráfico conforme o modo (dia / mes / ano) ----
+   Devolve { pontos:[{rot, valor}], subtitulo, unidade } */
+function serieGrafico(modo){
+  if(modo==="mes"){
+    // faturamento de cada MÊS do ano do mês selecionado (jan..dez)
+    var ano=mesSel.split("-")[0];
+    var pontos=[];
+    for(var m=1;m<=12;m++){
+      var mk=ano+"-"+pad2(m);
+      var r=resumoDoMes(mk);
+      pontos.push({rot:MESES[m-1].slice(0,3), valor:r.fat});
+    }
+    return {pontos:pontos, subtitulo:"Faturamento por mês — "+ano, unidade:"mês"};
+  }
+  if(modo==="ano"){
+    // faturamento de cada ANO com dados
+    var porAno={};
+    Object.keys(dadosMes).forEach(function(mk){
+      var y=mk.split("-")[0];
+      porAno[y]=(porAno[y]||0)+resumoDoMes(mk).fat;
+    });
+    var anos=Object.keys(porAno).sort();
+    var pts=anos.map(function(y){ return {rot:y, valor:porAno[y]}; });
+    return {pontos:pts, subtitulo:"Faturamento por ano", unidade:"ano"};
+  }
+  // modo "dia" (padrão): dias do mês selecionado
+  var r0=resumoDoMes(mesSel), nd=diasNoMes(mesSel), pd=[];
+  for(var d=1;d<=nd;d++){ pd.push({rot:pad2(d), valor:r0.porDia[d]||0}); }
+  return {pontos:pd, subtitulo:"Faturamento por dia — "+rotuloMes(mesSel), unidade:"dia"};
+}
+
+/* desenho genérico de barras: destaca os pontos acima da média (dos pontos com valor). */
+function desenharGrafico(){
   var wrap=document.getElementById("graf"); wrap.innerHTML="";
-  var nd=diasNoMes(mesSel), max=0, soma=0, ativos=0;
-  for(var d=1;d<=nd;d++){ var v=porDia[d]||0; if(v>max)max=v; if(v>0){ soma+=v; ativos++; } }
-  if(max===0){ wrap.innerHTML='<div class="aviso">Sem faturamento neste mês.</div>'; return; }
-  var media = ativos>0 ? soma/ativos : 0;   // média diária (dias com venda)
-  var H=170, larguraInner=nd*47;            // barra 40 + gap 7
+  var s=serieGrafico(modoGraf), pontos=s.pontos;
+  var max=0, soma=0, ativos=0;
+  pontos.forEach(function(p){ if(p.valor>max)max=p.valor; if(p.valor>0){ soma+=p.valor; ativos++; } });
+  var subEl=document.getElementById("graf_sub"); if(subEl) subEl.textContent=s.subtitulo;
+  if(max===0){ wrap.innerHTML='<div class="aviso">Sem faturamento no período.</div>'; return; }
+  var media = ativos>0 ? soma/ativos : 0;   // média dos períodos com venda
+  var H=170, larguraInner=pontos.length*47; // barra 40 + gap 7
 
   var inner=document.createElement("div"); inner.className="graf-inner";
-  // minWidth garante o scroll quando a tela e estreita; em telas largas o inner
-  // cresce ate 100% e as colunas (flex) distribuem o espaco, sem sobra a direita.
   inner.style.minWidth=larguraInner+"px"; inner.style.width="100%";
   var plot=document.createElement("div"); plot.className="graf-plot";
 
@@ -735,19 +783,19 @@ function desenharGrafico(porDia){
   plot.appendChild(ml);
 
   var barras=document.createElement("div"); barras.className="graf-barras";
-  for(var dia=1;dia<=nd;dia++){
-    var val=porDia[dia]||0;
+  pontos.forEach(function(p){
+    var val=p.valor;
     var h=val>0?Math.max((val/max)*H,3):0;
     var acima=(val>0 && val>=media);
     var col=document.createElement("div"); col.className="gcol";
-    col.innerHTML='<div class="b '+(acima?'acima':'abaixo')+'" style="height:'+h+'px" title="Dia '+pad2(dia)+': '+moedaC(val)+'">'+
+    col.innerHTML='<div class="b '+(acima?'acima':'abaixo')+'" style="height:'+h+'px" title="'+p.rot+': '+moedaC(val)+'">'+
       (acima?'<span class="rotulo">'+moedaC(val)+'</span>':'')+'</div>';
     barras.appendChild(col);
-  }
+  });
   plot.appendChild(barras); inner.appendChild(plot);
 
   var eixo=document.createElement("div"); eixo.className="graf-dias";
-  for(var dd=1;dd<=nd;dd++){ var e=document.createElement("div"); e.className="gday"; e.textContent=pad2(dd); eixo.appendChild(e); }
+  pontos.forEach(function(p){ var e=document.createElement("div"); e.className="gday"; e.textContent=p.rot; eixo.appendChild(e); });
   inner.appendChild(eixo);
   wrap.appendChild(inner);
 }
@@ -902,6 +950,13 @@ function abrirMenu(){ document.body.classList.add("menu-aberto"); }
 function fecharMenu(){ document.body.classList.remove("menu-aberto"); }
 document.getElementById("btnMesAnt").addEventListener("click", function(){ trocarMes(-1); });
 document.getElementById("btnMesProx").addEventListener("click", function(){ trocarMes(1); });
+/* botões Diário / Mensal / Anual do gráfico de Faturamento */
+document.getElementById("segGraf").addEventListener("click", function(e){
+  var b=e.target.closest(".seg-btn"); if(!b) return;
+  modoGraf=b.dataset.modo;
+  this.querySelectorAll(".seg-btn").forEach(function(x){ x.classList.toggle("ativo", x===b); });
+  desenharGrafico(); echoGrafico();
+});
 
 /* ============================================================
    CONFIGURAÇÕES - METAS (ler/incluir/editar/excluir)
