@@ -52,9 +52,14 @@
   .hamburguer{display:none; background:var(--card); border:1px solid var(--linha); width:42px;height:42px;border-radius:11px; font-size:19px; cursor:pointer; color:var(--branco)}
   header.topo h1{font-size:18px; font-weight:700; margin-right:auto; color:#fff}
   header.topo h1 small{display:block;font-size:12px;font-weight:500;color:var(--cinza)}
-  .seletor-mes{display:flex;align-items:center;gap:8px}
+  .seletor-mes{display:flex;align-items:center;gap:6px}
   .seletor-mes select{height:40px;border:1px solid var(--linha);border-radius:10px;background:var(--card);
     padding:0 12px;font-size:14px;font-weight:600;color:var(--branco);min-width:150px;cursor:pointer}
+  .nav-mes{height:40px;width:36px;border:1px solid var(--linha);border-radius:10px;background:var(--card);
+    color:var(--branco);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .15s,background .15s}
+  .nav-mes:hover{background:var(--card-2)}
+  /* sem período para ir: botão transparente e inativo */
+  .nav-mes:disabled{opacity:0;pointer-events:none}
   .btn-top{background:var(--card);border:1px solid var(--linha);height:40px;border-radius:10px;padding:0 14px;
     font-size:13.5px;font-weight:600;color:var(--branco);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .btn-top:hover{background:var(--card-2)}
@@ -106,14 +111,15 @@
   .mapa-svg{width:100%;max-width:430px;height:auto;flex:0 0 auto}
   /* TOP 5 estados sobre o mapa (canto esquerdo) */
   .top5{position:absolute;top:0;left:0;z-index:2;background:rgba(11,11,13,.72);
-    border:1px solid var(--linha);border-radius:12px;padding:10px 12px;backdrop-filter:blur(3px);min-width:150px}
+    border:1px solid var(--linha);border-radius:12px;padding:10px 12px;backdrop-filter:blur(3px);min-width:190px}
   .top5-tit{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza-2);margin-bottom:8px;font-weight:700}
   .top5-item{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12.5px}
   .top5-item + .top5-item{border-top:1px solid rgba(255,255,255,.05)}
   .top5-pos{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:rgba(229,72,77,.18);
     color:var(--vermelho-claro);font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center}
   .top5-uf{font-weight:700;color:#fff;width:28px}
-  .top5-pct{margin-left:auto;color:var(--cinza);font-variant-numeric:tabular-nums}
+  .top5-qtd{margin-left:auto;color:var(--cinza-2);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .top5-pct{color:var(--cinza);font-variant-numeric:tabular-nums;width:46px;text-align:right}
   .mapa-svg path{stroke:#0b0b0d;stroke-width:.7;transition:fill .3s ease;cursor:default}
   .mapa-svg path:hover{stroke:#fff;stroke-width:1.1}
   .mapa-svg text{fill:#fff;font-weight:800;font-family:Arial,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:2.4px;pointer-events:none}
@@ -267,7 +273,11 @@
   <header class="topo">
     <button class="hamburguer" onclick="abrirMenu()" aria-label="Menu">☰</button>
     <h1 id="tituloSec">Visão Geral <small id="subtitulo">Resumo dos indicadores</small></h1>
-    <div class="seletor-mes" id="boxMes"><select id="selMes"></select></div>
+    <div class="seletor-mes" id="boxMes">
+      <button class="nav-mes" id="btnMesAnt" title="Mês anterior" aria-label="Mês anterior">‹</button>
+      <select id="selMes"></select>
+      <button class="nav-mes" id="btnMesProx" title="Próximo mês" aria-label="Próximo mês">›</button>
+    </div>
     <button class="btn-top" id="btnAtualizar"><span>↻</span><span class="txt">Atualizar</span></button>
     <button class="btn-app" id="btnApp">⬇ Baixar o App</button>
   </header>
@@ -307,7 +317,7 @@
         <h2>Faturamento diário</h2>
         <div class="sub" id="graf_sub">Acompanhamento dia a dia do mês selecionado</div>
         <div class="graf-scroll"><div class="graf" id="graf"></div></div>
-        <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_graf"><b>Dicas do Consultor Echo-Bot:</b> —</div></div>
+        <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_graf"><b>Dicas do Echo-Bot:</b> —</div></div>
       </div>
 
       <div class="dois-cards">
@@ -323,14 +333,14 @@
             <div class="leg-barra"></div>
             <div class="leg-rot"><span>0%</span><span id="leg_max">máx.</span></div>
           </div>
-          <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_mapa"><b>Dicas do Consultor Echo-Bot:</b> —</div></div>
+          <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_mapa"><b>Dicas do Echo-Bot:</b> —</div></div>
         </div>
 
         <div class="painel-graf card-ranking">
           <h2>Ranking de estados</h2>
           <div class="sub" id="rank_sub">10 estados com maior faturamento — últimos 12 meses</div>
           <div style="overflow-x:auto"><table class="tab-uf" id="tabUF"></table></div>
-          <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_rank"><b>Dicas do Consultor Echo-Bot:</b> —</div></div>
+          <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_rank"><b>Dicas do Echo-Bot:</b> —</div></div>
         </div>
       </div>
     </section>
@@ -575,7 +585,7 @@ function compMetaPP(atingAtual, fatAnt, metaAnt){
    DICAS DO CONSULTOR ECHO-BOT — análises automáticas do mês
    (calculadas no próprio painel a partir dos números do mês de referência)
    ============================================================ */
-function echoSet(id, html){ var e=document.getElementById(id); if(e) e.innerHTML='<b>Dicas do Consultor Echo-Bot:</b> '+html; }
+function echoSet(id, html){ var e=document.getElementById(id); if(e) e.innerHTML='<b>Dicas do Echo-Bot:</b> '+html; }
 function _d(t){ return '<span class="dado">'+t+'</span>'; }
 
 /* Análise do gráfico de faturamento diário */
@@ -611,9 +621,11 @@ function desenharTop5(r){
   ufs.sort(function(a,b){ return r.porUF[b]-r.porUF[a]; });
   var h='<div class="top5-tit">Top 5 estados</div>';
   ufs.slice(0,5).forEach(function(uf,i){
-    var pct=tot>0?(r.porUF[uf]/tot*100):0;
+    var qtd=r.porUF[uf]||0;
+    var pct=tot>0?(qtd/tot*100):0;
     h+='<div class="top5-item"><span class="top5-pos">'+(i+1)+'</span>'+
        '<span class="top5-uf">'+uf+'</span>'+
+       '<span class="top5-qtd">'+qtd+' NF</span>'+
        '<span class="top5-pct">'+pct.toFixed(1).replace(".",",")+'%</span></div>';
   });
   box.innerHTML=h;
@@ -793,26 +805,33 @@ function janela12(mkRef){
   return keys;
 }
 function fatEstado12(mkRef){
-  var fat={}, total=0;
+  var fat={}, qtd={}, total=0, totalQtd=0;
   janela12(mkRef).forEach(function(mk){
     var m=dadosMes[mk]; if(!m) return;
-    Object.keys(m.nfs).forEach(function(k){ var nf=m.nfs[k]; if(nf.uf){ fat[nf.uf]=(fat[nf.uf]||0)+nf.valor; total+=nf.valor; } });
+    Object.keys(m.nfs).forEach(function(k){
+      var nf=m.nfs[k];
+      if(nf.uf){
+        fat[nf.uf]=(fat[nf.uf]||0)+nf.valor; total+=nf.valor;
+        qtd[nf.uf]=(qtd[nf.uf]||0)+1; totalQtd+=1;   // nº de NFs por estado no período
+      }
+    });
   });
-  return {fat:fat, total:total};
+  return {fat:fat, qtd:qtd, total:total, totalQtd:totalQtd};
 }
-function rankMapDe(fatObj){
-  var arr=Object.keys(fatObj).map(function(uf){ return {uf:uf, fat:fatObj[uf]}; });
+function rankMapDe(fatObj, qtdObj){
+  var arr=Object.keys(fatObj).map(function(uf){ return {uf:uf, fat:fatObj[uf], qtd:(qtdObj&&qtdObj[uf])||0}; });
   arr.sort(function(a,b){ return b.fat-a.fat; });
   var rank={}; arr.forEach(function(x,i){ rank[x.uf]=i+1; });
   return {arr:arr, rank:rank};
 }
 function desenharTabelaUF(mkRef){
   var tb=document.getElementById("tabUF");
-  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat);
-  var rAnt=rankMapDe(fatEstado12(mesAnterior(mkRef)).fat);
+  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat, agora.qtd);
+  var antObj=fatEstado12(mesAnterior(mkRef));
+  var rAnt=rankMapDe(antObj.fat, antObj.qtd);
   var top=rAgora.arr.slice(0,10);
   if(top.length===0){ tb.innerHTML='<tbody><tr><td style="color:var(--cinza);padding:14px">Sem vendas com estado nos últimos 12 meses.</td></tr></tbody>'; return; }
-  var h='<thead><tr><th>#</th><th>Estado</th><th style="text-align:right">Faturamento</th><th style="text-align:right">%</th><th style="text-align:center">Mov.</th></tr></thead><tbody>';
+  var h='<thead><tr><th>#</th><th>Estado</th><th style="text-align:right">Faturamento</th><th style="text-align:right">Qtd NF</th><th style="text-align:right">%</th><th style="text-align:center">Mov.</th></tr></thead><tbody>';
   top.forEach(function(x,i){
     var pos=i+1;
     var pct=agora.total>0?(x.fat/agora.total*100):0;
@@ -824,7 +843,8 @@ function desenharTabelaUF(mkRef){
       else movh='<span class="mov down">▼ '+dif+'</span>';
     }
     h+='<tr><td class="pos">'+pos+'</td><td>'+NOME_POR_UF[x.uf]+' ('+x.uf+')</td>'+
-       '<td class="num">'+moeda(x.fat)+'</td><td class="num">'+pct.toFixed(1).replace(".",",")+'%</td>'+
+       '<td class="num">'+moeda(x.fat)+'</td><td class="num">'+fmtN.format(x.qtd)+'</td>'+
+       '<td class="num">'+pct.toFixed(1).replace(".",",")+'%</td>'+
        '<td style="text-align:center">'+movh+'</td></tr>';
   });
   tb.innerHTML=h+'</tbody>';
@@ -841,8 +861,26 @@ function montarSeletor(){
   sel.innerHTML="";
   chaves.forEach(function(mk){ var o=document.createElement("option"); o.value=mk; o.textContent=rotuloMes(mk); sel.appendChild(o); });
   mesSel=atual; sel.value=mesSel;
-  sel.onchange=function(){ mesSel=this.value; render(); };
+  sel.onchange=function(){ mesSel=this.value; render(); atualizarNavMes(); };
+  atualizarNavMes();
   return true;
+}
+/* Habilita/desabilita (deixa transparente) as setas < > conforme a posição
+   do mês atual na lista de meses disponíveis. */
+function atualizarNavMes(){
+  var sel=document.getElementById("selMes");
+  var ant=document.getElementById("btnMesAnt"), prox=document.getElementById("btnMesProx");
+  if(!sel||!ant||!prox) return;
+  var i=sel.selectedIndex, n=sel.options.length;
+  // a lista está em ordem crescente: índice 0 = mês mais antigo; n-1 = mais recente
+  ant.disabled  = (i<=0);       // não há mês anterior para retroceder
+  prox.disabled = (i>=n-1);     // não há mês seguinte para avançar
+}
+function trocarMes(passo){
+  var sel=document.getElementById("selMes");
+  var i=sel.selectedIndex+passo;
+  if(i<0||i>=sel.options.length) return;
+  sel.selectedIndex=i; mesSel=sel.value; render(); atualizarNavMes();
 }
 
 /* ============================================================
@@ -862,6 +900,8 @@ document.querySelectorAll("nav a").forEach(function(a){ a.addEventListener("clic
 
 function abrirMenu(){ document.body.classList.add("menu-aberto"); }
 function fecharMenu(){ document.body.classList.remove("menu-aberto"); }
+document.getElementById("btnMesAnt").addEventListener("click", function(){ trocarMes(-1); });
+document.getElementById("btnMesProx").addEventListener("click", function(){ trocarMes(1); });
 
 /* ============================================================
    CONFIGURAÇÕES - METAS (ler/incluir/editar/excluir)
