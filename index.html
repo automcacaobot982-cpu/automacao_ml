@@ -735,27 +735,32 @@ function moedaC(v){ return "R$"+(v||0).toLocaleString("pt-BR",{minimumFractionDi
 /* ---- monta a série do gráfico conforme o modo (dia / mes / ano) ----
    Devolve { pontos:[{rot, valor}], subtitulo, unidade } */
 function serieGrafico(modo){
+  var refAno=+mesSel.split("-")[0], refMes=+mesSel.split("-")[1];
   if(modo==="mes"){
-    // faturamento de cada MÊS do ano do mês selecionado (jan..dez)
-    var ano=mesSel.split("-")[0];
+    // faturamento de cada MÊS do ano de referência, do início do ano ATÉ o mês
+    // selecionado (ex.: ago -> jan..ago). A média considera só esses meses.
     var pontos=[];
-    for(var m=1;m<=12;m++){
-      var mk=ano+"-"+pad2(m);
-      var r=resumoDoMes(mk);
+    for(var m=1;m<=refMes;m++){
+      var r=resumoDoMes(refAno+"-"+pad2(m));
       pontos.push({rot:MESES[m-1].slice(0,3), valor:r.fat});
     }
-    return {pontos:pontos, subtitulo:"Faturamento por mês — "+ano, unidade:"mês"};
+    return {pontos:pontos, subtitulo:"Faturamento por mês — "+refAno+" (até "+MESES[refMes-1]+")", unidade:"mês"};
   }
   if(modo==="ano"){
-    // faturamento de cada ANO com dados
+    // faturamento de cada ANO com dados, ATÉ o ano de referência. No ano de
+    // referência conta só até o mês selecionado (ano parcial). Anos posteriores
+    // ao de referência não aparecem; a média considera só os anos exibidos.
     var porAno={};
     Object.keys(dadosMes).forEach(function(mk){
-      var y=mk.split("-")[0];
+      var p=mk.split("-"), y=+p[0], mm=+p[1];
+      if(y>refAno) return;                 // ignora anos após o de referência
+      if(y===refAno && mm>refMes) return;  // no ano de ref., só até o mês selecionado
       porAno[y]=(porAno[y]||0)+resumoDoMes(mk).fat;
     });
     var anos=Object.keys(porAno).sort();
     var pts=anos.map(function(y){ return {rot:y, valor:porAno[y]}; });
-    return {pontos:pts, subtitulo:"Faturamento por ano", unidade:"ano"};
+    var legParcial=(porAno[refAno]!=null)?(" (até "+MESES[refMes-1]+"/"+refAno+")"):"";
+    return {pontos:pts, subtitulo:"Faturamento por ano"+legParcial, unidade:"ano"};
   }
   // modo "dia" (padrão): dias do mês selecionado
   var r0=resumoDoMes(mesSel), nd=diasNoMes(mesSel), pd=[];
