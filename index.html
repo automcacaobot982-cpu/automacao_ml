@@ -61,8 +61,9 @@
   .btn-app{display:none; background:linear-gradient(135deg,var(--vermelho),var(--vermelho-escuro)); color:#fff; border:none; border-radius:10px;
     padding:0 14px; height:40px; font-size:13.5px; font-weight:700; cursor:pointer; gap:6px; align-items:center; box-shadow:0 4px 14px rgba(229,72,77,.3)}
   .btn-app.hidden{display:none !important}
-  .conteudo{padding:22px 26px 60px}
-  /* CARTOES */
+  .conteudo{padding:22px 26px 60px; width:100%}
+  /* CARTOES - grade responsiva: as colunas se ajustam a largura da tela,
+     mas o conteudo SEMPRE ocupa 100% da largura disponivel. */
   .grade{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
   .card{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); padding:18px 18px 14px;
     box-shadow:var(--sombra); display:flex; flex-direction:column; min-height:140px; position:relative; overflow:hidden}
@@ -87,7 +88,7 @@
   .graf-inner{padding-top:4px}
   .graf-plot{position:relative;height:210px}
   .graf-barras{display:flex;align-items:flex-end;gap:7px;height:100%}
-  .gcol{width:40px;flex:0 0 40px;display:flex;align-items:flex-end;justify-content:center}
+  .gcol{width:40px;flex:1 1 40px;min-width:26px;display:flex;align-items:flex-end;justify-content:center}
   .gcol .b{width:60%;max-width:28px;min-width:14px;border-radius:7px 7px 3px 3px;position:relative;transition:height .5s ease;min-height:3px}
   .gcol .b.acima{background:linear-gradient(180deg,var(--vermelho-claro),var(--vermelho-escuro))}
   .gcol .b.abaixo{background:linear-gradient(180deg,#6a3034,#431a1d);opacity:.5}
@@ -95,7 +96,7 @@
   .media-linha{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,255,255,.45);z-index:3;pointer-events:none}
   .media-linha span{position:absolute;right:2px;top:-15px;font-size:10px;font-weight:700;color:#fff;background:rgba(21,21,24,.92);padding:1px 7px;border-radius:7px;border:1px solid var(--linha)}
   .graf-dias{display:flex;gap:7px;margin-top:6px}
-  .gday{width:40px;flex:0 0 40px;text-align:center;font-size:11px;color:var(--cinza);font-weight:600}
+  .gday{width:40px;flex:1 1 40px;min-width:26px;text-align:center;font-size:11px;color:var(--cinza);font-weight:600}
   /* MAPA (cartograma) */
   .dois-cards{display:flex;gap:16px;align-items:stretch;margin-top:16px;flex-wrap:wrap}
   .dois-cards > .painel-graf{margin-top:0;display:flex;flex-direction:column}
@@ -201,6 +202,46 @@
     .mapa-svg{max-width:100%}
   }
   @media (max-width:420px){ .grade{grid-template-columns:1fr} }
+
+  /* ============================================================
+     LARGURA x RESOLUCAO  -  o painel se adapta ao tamanho da tela,
+     sempre ocupando 100% da largura disponivel.
+     ============================================================ */
+  /* Notebooks / telas medias (ate ~1366px): sidebar e espacos um pouco menores */
+  @media (min-width:861px) and (max-width:1366px){
+    :root{ --larg-side:216px; }
+    .conteudo{ padding:20px 20px 60px; }
+    header.topo{ padding:13px 20px; }
+    .card .valor{ font-size:25px; }
+  }
+  /* Full HD (~1920px): mais respiro e cartoes um pouco maiores */
+  @media (min-width:1600px){
+    :root{ --larg-side:270px; }
+    .conteudo{ padding:26px 34px 70px; }
+    header.topo{ padding:16px 34px; }
+    .grade{ gap:20px; }
+    .card{ min-height:150px; padding:20px 20px 16px; }
+    .card .valor{ font-size:30px; }
+    .dois-cards{ gap:20px; }
+    .mapa-svg{ max-width:480px; }
+  }
+  /* 2K / telas largas (~2048px+): 5 cartoes por linha, aproveitando a largura */
+  @media (min-width:2000px){
+    :root{ --larg-side:300px; }
+    .conteudo{ padding:30px 44px 80px; }
+    .grade{ grid-template-columns:repeat(5,1fr); gap:22px; }
+    .card .valor{ font-size:32px; }
+    .mapa-svg{ max-width:540px; }
+  }
+  /* 4K / ultrawide (~2560px+): 6 cartoes por linha */
+  @media (min-width:2560px){
+    :root{ --larg-side:340px; }
+    .conteudo{ padding:34px 60px 90px; }
+    .grade{ grid-template-columns:repeat(6,1fr); gap:24px; }
+    .card .valor{ font-size:34px; }
+    .painel-graf h2{ font-size:17px; }
+    .mapa-svg{ max-width:620px; }
+  }
 </style>
 </head>
 <body>
@@ -671,7 +712,10 @@ function desenharGrafico(porDia){
   var media = ativos>0 ? soma/ativos : 0;   // média diária (dias com venda)
   var H=170, larguraInner=nd*47;            // barra 40 + gap 7
 
-  var inner=document.createElement("div"); inner.className="graf-inner"; inner.style.width=larguraInner+"px";
+  var inner=document.createElement("div"); inner.className="graf-inner";
+  // minWidth garante o scroll quando a tela e estreita; em telas largas o inner
+  // cresce ate 100% e as colunas (flex) distribuem o espaco, sem sobra a direita.
+  inner.style.minWidth=larguraInner+"px"; inner.style.width="100%";
   var plot=document.createElement("div"); plot.className="graf-plot";
 
   var ml=document.createElement("div"); ml.className="media-linha"; ml.style.bottom=((media/max)*H)+"px";
