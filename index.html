@@ -318,6 +318,11 @@
           <div class="valor" id="v_qtd">—</div>
           <div class="pe" id="pe_qtd"></div>
         </div>
+        <div class="card">
+          <div class="rot"><span class="ic">↩️</span> Devoluções</div>
+          <div class="valor" id="v_dev">—</div>
+          <div class="pe" id="pe_dev"></div>
+        </div>
       </div>
 
       <div class="painel-graf">
@@ -420,11 +425,13 @@
    ============================================================ */
 var SHEET_XML  = "1Rgx7fV9RLBSN9uue6C-b-oY-DtuZolDRTqzHcMm3aLI"; // xml_ml_autorizada
 var SHEET_META = "1xltqJ7GH7HpJICdgoDlpFLpX0gyGbFp_swL7QrnSDLQ"; // base_meta
+var SHEET_DEV  = "1VNkx12NB_Vc0XSnR9yj7jTD-WBYL7sd3U-10RDKCu80"; // xml_ml_devolucao
 /* >>> Cole aqui a URL /exec do Apps Script (base_meta_apps_script.gs) depois de publicar.
    Enquanto estiver vazio, a tela de Metas funciona só para visualizar. */
 var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtIlJf-6s699irntOm-BrkkVQOHPcqLi0xqLJwF4YR-oGVXppJT0n0KKJEcoo7hLTueg/exec";
 
 var COL_NF=0, COL_DATA=1, COL_ESTADO=7, COL_VALOR=24; // A, B, H, Y
+var COL_DEV_NF=0, COL_DEV_DATA=1, COL_DEV_ESTADO=7, COL_DEV_VALOR=24; // devolução: A, B, H, Y
 var MCOL_PER=0, MCOL_META=1;                          // A, B
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
@@ -511,7 +518,7 @@ function carregarSheet(id, cb){
 /* ============================================================
    ESTADO / PROCESSAMENTO
    ============================================================ */
-var dadosMes={}, metas={}, mesSel=null;
+var dadosMes={}, metas={}, dadosDev={}, mesSel=null;
 var modoGraf="dia";   // "dia" | "mes" | "ano" (gráfico de Faturamento)
 var hoje=new Date();
 function mesCorrenteKey(){ return hoje.getFullYear()+"-"+pad2(hoje.getMonth()+1); }
@@ -531,6 +538,25 @@ function processarXML(resp){
     dadosMes[mk].nfs[chave]={valor:valor,dia:d.getDate(),uf:uf}; // 1x por NF (col Y se repete por item)
   });
 }
+/* Base de DEVOLUÇÕES (xml_ml_devolucao). A planilha tem 1 linha por ITEM, então a
+   coluna A (nº da NF) se repete — contamos cada NF uma única vez por mês. */
+function processarDev(resp){
+  var rows=(resp&&resp.table&&resp.table.rows)||[];
+  dadosDev={};
+  rows.forEach(function(r){
+    if(!r||!r.c) return;
+    var d=parseDataEmissao(r.c[COL_DEV_DATA]); if(!d) return;
+    var nf=(r.c[COL_DEV_NF]&&r.c[COL_DEV_NF].v!=null)?String(r.c[COL_DEV_NF].v):null;
+    var mk=chaveMes(d);
+    if(!dadosDev[mk]) dadosDev[mk]={nfs:{}};
+    var chave=nf||("linha_"+Math.random());
+    dadosDev[mk].nfs[chave]=true;   // 1x por NF
+  });
+}
+function qtdDevMes(mk){ var m=dadosDev[mk]; return m?Object.keys(m.nfs).length:0; }
+/* devoluções: inverte o verde/vermelho — cair é bom (verde), subir é ruim (vermelho) */
+function inverterCls(c){ return {txt:c.txt, cls:(c.cls==="pos"?"neg":(c.cls==="neg"?"pos":c.cls))}; }
+
 function setMetasDeLista(lista){
   metas={};
   (lista||[]).forEach(function(it){
@@ -716,6 +742,10 @@ function render(){
 
   document.getElementById("v_qtd").textContent=fmtN.format(r.qtd);
   peComp("pe_qtd", compProp(r.qtd, ra?ra.qtd:null, diasSel, diaRef), "vs. ritmo do mês anterior");
+
+  var qdev=qtdDevMes(mesSel), qdevAnt=dadosDev[mkAnt]?qtdDevMes(mkAnt):null;
+  document.getElementById("v_dev").textContent=fmtN.format(qdev);
+  peComp("pe_dev", inverterCls(compSimples(qdev, qdevAnt)), "vs. mês anterior");
 
   desenharGrafico();   // usa modoGraf (dia/mes/ano) e ajusta o subtítulo sozinho
   desenharMapa(r.porUF, r.qtd);
@@ -1107,6 +1137,9 @@ async function carregarTudo(){
   var res=await Promise.all([ carregarSheet(SHEET_XML,"cbXML"), carregarSheet(SHEET_META,"cbMeta") ]);
   processarXML(res[0]);
   processarMetaGviz(res[1]);   // leitura das metas via gviz (sem bloqueio de CORS)
+  // devoluções em separado: se falhar (planilha não compartilhada, etc.), o painel
+  // segue funcionando e o cartão mostra 0.
+  try{ var dv=await carregarSheet(SHEET_DEV,"cbDev"); processarDev(dv); }catch(e){ dadosDev={}; }
 }
 document.getElementById("btnAtualizar").addEventListener("click", async function(){
   var b=this; var t=b.innerHTML; b.disabled=true; b.innerHTML='<span>↻</span><span class="txt">Atualizando…</span>';
