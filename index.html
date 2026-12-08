@@ -69,13 +69,13 @@
   .conteudo{padding:22px 26px 60px; width:100%}
   /* CARTOES - grade responsiva: as colunas se ajustam a largura da tela,
      mas o conteudo SEMPRE ocupa 100% da largura disponivel. */
-  .grade{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
-  .card{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); padding:18px 18px 14px;
-    box-shadow:var(--sombra); display:flex; flex-direction:column; min-height:140px; position:relative; overflow:hidden}
+  .grade{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
+  .card{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); padding:16px 15px 13px;
+    box-shadow:var(--sombra); display:flex; flex-direction:column; min-height:130px; position:relative; overflow:hidden}
   .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--vermelho),var(--vermelho-escuro))}
-  .card .rot{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--cinza);font-weight:600}
-  .card .rot .ic{width:30px;height:30px;border-radius:9px;background:var(--vermelho-tint); display:grid;place-items:center;color:var(--vermelho);font-size:15px}
-  .card .valor{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:12px;line-height:1;color:#fff}
+  .card .rot{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cinza);font-weight:600}
+  .card .rot .ic{width:28px;height:28px;border-radius:9px;background:var(--vermelho-tint); display:grid;place-items:center;color:var(--vermelho);font-size:14px}
+  .card .valor{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:10px;line-height:1.05;color:#fff}
   .card .pe{margin-top:auto;padding-top:12px;font-size:12.5px;color:var(--cinza);display:flex; align-items:center;gap:6px;flex-wrap:wrap}
   .delta{font-weight:700;display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:12px}
   .delta.pos{color:var(--pos);background:rgba(54,192,106,.14)}
@@ -83,8 +83,8 @@
   .delta.neutro{color:var(--cinza);background:rgba(255,255,255,.06)}
   .barra-meta{height:12px;background:rgba(255,255,255,.07);border-radius:20px;margin:14px 0 6px;overflow:hidden}
   .barra-meta > span{display:block;height:100%;background:linear-gradient(90deg,var(--vermelho-claro),var(--vermelho-escuro));border-radius:20px;transition:width .6s ease}
-  .meta-num{font-size:24px;font-weight:800;margin-top:2px;color:#fff}
-  .meta-leg{font-size:11.5px;color:var(--cinza);display:flex;justify-content:space-between;margin-top:2px}
+  .meta-num{font-size:20px;font-weight:800;margin-top:2px;color:#fff}
+  .meta-leg{font-size:11px;color:var(--cinza);display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;margin-top:2px}
   /* GRAFICO */
   .painel-graf{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); box-shadow:var(--sombra);padding:18px 18px 10px;margin-top:16px}
   .painel-graf h2{font-size:15px;font-weight:700;margin-bottom:2px;color:#fff}
@@ -222,19 +222,27 @@
      ============================================================ */
   /* Notebooks / telas medias (ate ~1366px): sidebar e espacos um pouco menores */
   @media (min-width:861px) and (max-width:1366px){
-    :root{ --larg-side:216px; }
-    .conteudo{ padding:20px 20px 60px; }
-    header.topo{ padding:13px 20px; }
-    .card .valor{ font-size:25px; }
+    :root{ --larg-side:200px; }
+    .conteudo{ padding:18px 16px 60px; }
+    header.topo{ padding:13px 18px; }
+    .grade{ gap:11px; }
+    .card{ padding:13px 12px 11px; min-height:116px; }
+    .card .rot{ font-size:11.5px; gap:7px; }
+    .card .rot .ic{ width:25px; height:25px; font-size:13px; }
+    .card .valor{ font-size:18px; }
+    .meta-num{ font-size:17px; }
+    .meta-leg{ font-size:10px; }
   }
   /* Full HD (~1920px): mais respiro e cartoes um pouco maiores */
   @media (min-width:1600px){
     :root{ --larg-side:270px; }
     .conteudo{ padding:26px 34px 70px; }
     header.topo{ padding:16px 34px; }
-    .grade{ gap:20px; }
-    .card{ min-height:150px; padding:20px 20px 16px; }
-    .card .valor{ font-size:30px; }
+    .grade{ gap:16px; }
+    .card{ min-height:140px; padding:18px 18px 15px; }
+    .card .rot{ font-size:13px; }
+    .card .valor{ font-size:25px; }
+    .meta-num{ font-size:22px; }
     .dois-cards{ gap:20px; }
     .mapa-svg{ max-width:480px; }
   }
@@ -242,16 +250,18 @@
   @media (min-width:2000px){
     :root{ --larg-side:300px; }
     .conteudo{ padding:30px 44px 80px; }
-    .grade{ grid-template-columns:repeat(5,1fr); gap:22px; }
-    .card .valor{ font-size:32px; }
+    .grade{ grid-template-columns:repeat(5,1fr); gap:20px; }
+    .card .valor{ font-size:28px; }
+    .meta-num{ font-size:24px; }
     .mapa-svg{ max-width:540px; }
   }
   /* 4K / ultrawide (~2560px+): 6 cartoes por linha */
   @media (min-width:2560px){
     :root{ --larg-side:340px; }
     .conteudo{ padding:34px 60px 90px; }
-    .grade{ grid-template-columns:repeat(6,1fr); gap:24px; }
-    .card .valor{ font-size:34px; }
+    .grade{ grid-template-columns:repeat(5,1fr); gap:24px; }
+    .card .valor{ font-size:31px; }
+    .meta-num{ font-size:27px; }
     .painel-graf h2{ font-size:17px; }
     .mapa-svg{ max-width:620px; }
   }
