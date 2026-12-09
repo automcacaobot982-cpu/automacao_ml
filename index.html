@@ -69,7 +69,8 @@
   .conteudo{padding:22px 26px 60px; width:100%}
   /* CARTOES - grade responsiva: as colunas se ajustam a largura da tela,
      mas o conteudo SEMPRE ocupa 100% da largura disponivel. */
-  .grade{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
+  .grade{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .grade-2{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px}
   .card{background:var(--card);border:1px solid var(--linha);border-radius:var(--radius); padding:16px 15px 13px;
     box-shadow:var(--sombra); display:flex; flex-direction:column; min-height:130px; position:relative; overflow:hidden}
   .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--vermelho),var(--vermelho-escuro))}
@@ -240,6 +241,7 @@
     .btn-top .txt{display:none}
     .conteudo{padding:16px 14px 70px}
     .grade{grid-template-columns:repeat(2,1fr);gap:12px}
+    .grade-2{grid-template-columns:1fr;gap:12px}
     .card{min-height:124px;padding:15px 15px 12px}
     .card .valor{font-size:22px}
     .seletor-mes select{min-width:120px;font-size:13px}
@@ -281,7 +283,8 @@
   @media (min-width:2000px){
     :root{ --larg-side:300px; }
     .conteudo{ padding:30px 44px 80px; }
-    .grade{ grid-template-columns:repeat(5,1fr); gap:20px; }
+    .grade{ grid-template-columns:repeat(4,1fr); gap:20px; }
+    .grade-2{ gap:20px; }
     .card .valor{ font-size:28px; }
     .meta-num{ font-size:24px; }
     .mapa-svg{ max-width:540px; }
@@ -290,7 +293,8 @@
   @media (min-width:2560px){
     :root{ --larg-side:340px; }
     .conteudo{ padding:34px 60px 90px; }
-    .grade{ grid-template-columns:repeat(5,1fr); gap:24px; }
+    .grade{ grid-template-columns:repeat(4,1fr); gap:24px; }
+    .grade-2{ gap:24px; }
     .card .valor{ font-size:31px; }
     .meta-num{ font-size:27px; }
     .painel-graf h2{ font-size:17px; }
@@ -349,13 +353,6 @@
           <div class="pe" id="pe_ticket"></div>
         </div>
         <div class="card">
-          <div class="rot"><span class="ic">🎯</span> Atingimento da Meta</div>
-          <div class="meta-num" id="v_meta">—</div>
-          <div class="barra-meta"><span id="barra_meta" style="width:0%"></span></div>
-          <div class="meta-leg"><span id="meta_fat">—</span><span id="meta_alvo">—</span></div>
-          <div class="pe" id="pe_meta"></div>
-        </div>
-        <div class="card">
           <div class="rot"><span class="ic">🧾</span> Notas Fiscais Emitidas</div>
           <div class="valor" id="v_qtd">—</div>
           <div class="pe" id="pe_qtd"></div>
@@ -364,6 +361,22 @@
           <div class="rot"><span class="ic">↩️</span> Devoluções</div>
           <div class="valor" id="v_dev">—</div>
           <div class="pe" id="pe_dev"></div>
+        </div>
+      </div>
+      <div class="grade-2">
+        <div class="card">
+          <div class="rot"><span class="ic">🎯</span> Atingimento da Meta</div>
+          <div class="meta-num" id="v_meta">—</div>
+          <div class="barra-meta"><span id="barra_meta" style="width:0%"></span></div>
+          <div class="meta-leg"><span id="meta_fat">—</span><span id="meta_alvo">—</span></div>
+          <div class="pe" id="pe_meta"></div>
+        </div>
+        <div class="card">
+          <div class="rot"><span class="ic">👥</span> Atingimento da Positivação</div>
+          <div class="meta-num" id="v_pos">—</div>
+          <div class="barra-meta"><span id="barra_pos" style="width:0%"></span></div>
+          <div class="meta-leg"><span id="pos_real">—</span><span id="pos_alvo">—</span></div>
+          <div class="pe" id="pe_pos"></div>
         </div>
       </div>
 
@@ -453,7 +466,7 @@
     <section id="sec-config" style="display:none">
       <div class="cfg-card">
         <h3>⚙️ Configurações de Meta</h3>
-        <p>Defina a meta de faturamento de cada período (mês). Esses valores alimentam o cartão de <b>Atingimento da Meta</b> na Visão Geral.</p>
+        <p>Defina a <b>meta de faturamento</b> e a <b>positivação</b> de cada período (mês). Esses valores alimentam os cartões de <b>Atingimento da Meta</b> e <b>Atingimento da Positivação</b> na Visão Geral.</p>
         <button class="btn-primario" id="btnAjustarMeta">Ajustar</button>
       </div>
     </section>
@@ -472,7 +485,7 @@
     </div>
     <div style="overflow-x:auto;max-height:60vh;overflow-y:auto">
       <table class="tab">
-        <thead><tr><th>Período</th><th>Meta</th><th style="text-align:right">Ação</th></tr></thead>
+        <thead><tr><th>Período</th><th>Meta</th><th>Positivação</th><th style="text-align:right">Ação</th></tr></thead>
         <tbody id="tbodyMetas"></tbody>
       </table>
     </div>
@@ -492,6 +505,10 @@
       <div class="campo">
         <label>Meta (R$)</label>
         <input type="text" id="metaValor" inputmode="numeric" placeholder="0,00" required>
+      </div>
+      <div class="campo">
+        <label>Positivação</label>
+        <input type="text" id="metaPos" inputmode="numeric" placeholder="0">
       </div>
       <div class="msg" id="metaMsg"></div>
       <div class="modal-foot">
@@ -541,9 +558,9 @@ var SHEET_DEV  = "1VNkx12NB_Vc0XSnR9yj7jTD-WBYL7sd3U-10RDKCu80"; // xml_ml_devol
    Enquanto estiver vazio, a tela de Metas funciona só para visualizar. */
 var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtIlJf-6s699irntOm-BrkkVQOHPcqLi0xqLJwF4YR-oGVXppJT0n0KKJEcoo7hLTueg/exec";
 
-var COL_NF=0, COL_DATA=1, COL_CLIENTE=2, COL_ESTADO=7, COL_PEDIDO=16, COL_SKU=17, COL_DESC=18, COL_QTDPROD=19, COL_VALOR=24; // A,B,C,H,Q,R,S,T,Y
+var COL_NF=0, COL_DATA=1, COL_CLIENTE=2, COL_DOC=3, COL_ESTADO=7, COL_PEDIDO=16, COL_SKU=17, COL_DESC=18, COL_QTDPROD=19, COL_VALOR=24; // A,B,C,D,H,Q,R,S,T,Y
 var COL_DEV_NF=0, COL_DEV_DATA=1, COL_DEV_ESTADO=7, COL_DEV_PEDIDO=16, COL_DEV_VALOR=24; // devolução: A, B, H, Q, Y
-var MCOL_PER=0, MCOL_META=1;                          // A, B
+var MCOL_PER=0, MCOL_META=1, MCOL_POS=2;              // A, B, C
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
 /* nome do estado (sem acento) -> UF */
@@ -632,7 +649,7 @@ function carregarSheet(id, cb){
 /* ============================================================
    ESTADO / PROCESSAMENTO
    ============================================================ */
-var dadosMes={}, metas={}, dadosDev={}, mesSel=null;
+var dadosMes={}, metas={}, metasPos={}, dadosDev={}, mesSel=null;
 var modoGraf="dia";   // "dia" | "mes" | "ano" (gráfico de Faturamento)
 var modoRank="fat";   // "fat" | "vendas" | "ticket" (ordenação do ranking de estados)
 var hoje=new Date();
@@ -649,12 +666,13 @@ function processarXML(resp){
     var uf=ufDoEstado(r.c[COL_ESTADO]?r.c[COL_ESTADO].v:"");
     var pedido=normPedido(cellV(r.c[COL_PEDIDO]));
     var cliente=String(cellV(r.c[COL_CLIENTE])||"").toUpperCase().trim();
+    var doc=String(cellV(r.c[COL_DOC])||"").replace(/\D/g,"");   // CPF/CNPJ -> chave do cliente
     var mk=chaveMes(d);
     if(!dadosMes[mk]) dadosMes[mk]={nfs:{}};
     var chave=nf||("linha_"+Math.random());
     var reg=dadosMes[mk].nfs[chave];
     if(!reg){ // 1x por NF (col Y se repete por item); demais colunas iguais entre itens
-      reg={valor:valor, dia:d.getDate(), uf:uf, nf:nf, data:d, pedido:pedido, cliente:cliente, itens:[]};
+      reg={valor:valor, dia:d.getDate(), uf:uf, nf:nf, data:d, pedido:pedido, cliente:cliente, doc:doc, itens:[]};
       dadosMes[mk].nfs[chave]=reg;
     }
     // cada linha da planilha é um ITEM da nota -> acumula em itens[]
@@ -687,32 +705,34 @@ function qtdDevMes(mk){ var m=dadosDev[mk]; return m?Object.keys(m.nfs).length:0
 function inverterCls(c){ return {txt:c.txt, cls:(c.cls==="pos"?"neg":(c.cls==="neg"?"pos":c.cls))}; }
 
 function setMetasDeLista(lista){
-  metas={};
+  metas={}; metasPos={};
   (lista||[]).forEach(function(it){
     var mk=parsePeriodoMeta({v:it.periodo}) || parsePeriodoMeta({f:it.periodo});
-    if(mk) metas[mk]=num(it.meta);
+    if(mk){ metas[mk]=num(it.meta); metasPos[mk]=num(it.positivacao); }
   });
 }
 function processarMetaGviz(resp){
   var rows=(resp&&resp.table&&resp.table.rows)||[];
-  metas={};
+  metas={}; metasPos={};
   rows.forEach(function(r){
     if(!r||!r.c) return;
     var mk=parsePeriodoMeta(r.c[MCOL_PER]);
-    if(mk) metas[mk]=num(r.c[MCOL_META]);
+    if(mk){ metas[mk]=num(r.c[MCOL_META]); metasPos[mk]=num(r.c[MCOL_POS]); }
   });
 }
 function resumoDoMes(mk){
   var m=dadosMes[mk];
-  if(!m) return {fat:0,qtd:0,ticket:0,porDia:{},porDiaQtd:{},porUF:{}};
-  var fat=0,qtd=0,porDia={},porDiaQtd={},porUF={};
+  if(!m) return {fat:0,qtd:0,ticket:0,pos:0,porDia:{},porDiaQtd:{},porUF:{}};
+  var fat=0,qtd=0,porDia={},porDiaQtd={},porUF={},clientes={};
   Object.keys(m.nfs).forEach(function(k){
     var nf=m.nfs[k]; fat+=nf.valor; qtd+=1;
     porDia[nf.dia]=(porDia[nf.dia]||0)+nf.valor;
     porDiaQtd[nf.dia]=(porDiaQtd[nf.dia]||0)+1;
     if(nf.uf) porUF[nf.uf]=(porUF[nf.uf]||0)+1;
+    var ck=nf.doc||nf.cliente||"";   // positivação = clientes distintos (CPF/CNPJ; nome se faltar doc)
+    if(ck) clientes[ck]=1;
   });
-  return {fat:fat,qtd:qtd,ticket:qtd?fat/qtd:0,porDia:porDia,porDiaQtd:porDiaQtd,porUF:porUF};
+  return {fat:fat,qtd:qtd,ticket:qtd?fat/qtd:0,pos:Object.keys(clientes).length,porDia:porDia,porDiaQtd:porDiaQtd,porUF:porUF};
 }
 
 /* diaRef: mês corrente -> dia de hoje; mês fechado -> dias do mês */
@@ -736,20 +756,6 @@ function montarDelta(p){
   var seta=p>0.05?"▲":(p<-0.05?"▼":"■");
   return {txt:seta+" "+Math.abs(p).toFixed(1).replace(".",",")+"%",cls:cls};
 }
-/* delta em pontos percentuais (p.p.) - usado no rodape do cartao de Meta */
-function montarDeltaPP(pp){
-  var cls=pp>0.05?"pos":(pp<-0.05?"neg":"neutro");
-  var seta=pp>0.05?"▲":(pp<-0.05?"▼":"■");
-  return {txt:seta+" "+Math.abs(pp).toFixed(1).replace(".",",")+" p.p.",cls:cls};
-}
-/* comparativo da META em p.p.: % de atingimento do mes atual vs. % de atingimento
-   do mes anterior (ambos sobre a meta vigente de cada mes). */
-function compMetaPP(atingAtual, fatAnt, metaAnt){
-  if(fatAnt==null || !metaAnt || metaAnt<=0) return {txt:"sem mês anterior",cls:"neutro"};
-  var atingAnt=fatAnt/metaAnt*100;
-  return montarDeltaPP(atingAtual-atingAnt);
-}
-
 /* ============================================================
    RENDER - VISÃO GERAL
    ============================================================ */
@@ -927,7 +933,15 @@ function render(){
   document.getElementById("barra_meta").style.width=Math.min(ating,100)+"%";
   document.getElementById("meta_fat").textContent=moeda(r.fat);
   document.getElementById("meta_alvo").textContent="Meta: "+(meta>0?moeda(meta):"—");
-  peComp("pe_meta", compMetaPP(ating, ra?ra.fat:null, metas[mkAnt]||0), "vs. atingimento do mês anterior");
+  peComp("pe_meta", compProp(r.fat, ra?ra.fat:null, diasSel, diaRef), "vs. ritmo do mês anterior");
+
+  var metaPos=metasPos[mesSel]||0;
+  var atingPos=metaPos>0?(r.pos/metaPos*100):0;
+  document.getElementById("v_pos").textContent=metaPos>0?atingPos.toFixed(1).replace(".",",")+"%":"sem meta";
+  document.getElementById("barra_pos").style.width=Math.min(atingPos,100)+"%";
+  document.getElementById("pos_real").textContent=fmtN.format(r.pos)+" pos.";
+  document.getElementById("pos_alvo").textContent="Meta: "+(metaPos>0?fmtN.format(metaPos):"—");
+  peComp("pe_pos", compProp(r.pos, ra?ra.pos:null, diasSel, diaRef), "vs. ritmo do mês anterior");
 
   document.getElementById("v_qtd").textContent=fmtN.format(r.qtd);
   peComp("pe_qtd", compProp(r.qtd, ra?ra.qtd:null, diasSel, diaRef), "vs. ritmo do mês anterior");
@@ -1325,12 +1339,13 @@ document.getElementById("btnAjustarMeta").addEventListener("click", abrirListaMe
 document.getElementById("modalListaMetas").addEventListener("click", function(e){ if(e.target===this) fecharListaMetas(); });
 function renderTabelaMetas(){
   var tb=document.getElementById("tbodyMetas"); tb.innerHTML="";
-  var chaves=Object.keys(metas).sort().reverse();
-  if(chaves.length===0){ tb.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--cinza)">Nenhuma meta cadastrada.</td></tr>'; return; }
+  var uni={}; Object.keys(metas).forEach(function(k){uni[k]=1;}); Object.keys(metasPos).forEach(function(k){uni[k]=1;});
+  var chaves=Object.keys(uni).sort().reverse();
+  if(chaves.length===0){ tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--cinza)">Nenhuma meta cadastrada.</td></tr>'; return; }
   chaves.forEach(function(mk){
-    var per=periodoBR(mk), val=metas[mk];
+    var per=periodoBR(mk), val=metas[mk]||0, pos=metasPos[mk]||0;
     var tr=document.createElement("tr");
-    tr.innerHTML='<td>'+per+'</td><td>'+moeda(val)+'</td>'+
+    tr.innerHTML='<td>'+per+'</td><td>'+moeda(val)+'</td><td>'+fmtN.format(pos)+'</td>'+
       '<td style="text-align:right">'+
       '<button class="acao-btn acao-edit" title="Editar">✏️</button>'+
       '<button class="acao-btn acao-del" title="Excluir">🗑️</button></td>';
@@ -1346,7 +1361,8 @@ function abrirModalMeta(mkEditar){
     document.getElementById("modalMetaTitulo").textContent="Editar meta";
     document.getElementById("metaOriginal").value=mkEditar;
     document.getElementById("metaPeriodo").value=periodoBR(mkEditar);   // mm/aaaa
-    document.getElementById("metaValor").value=metas[mkEditar].toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById("metaValor").value=(metas[mkEditar]||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+    document.getElementById("metaPos").value=fmtN.format(metasPos[mkEditar]||0);
   }else{
     document.getElementById("modalMetaTitulo").textContent="Incluir meta";
     document.getElementById("metaOriginal").value="";
@@ -1358,6 +1374,7 @@ function mascaraPeriodo(el){ var v=el.value.replace(/\D/g,"").slice(0,6); if(v.l
 function mascaraMoeda(el){ var v=el.value.replace(/\D/g,""); if(v===""){ el.value=""; return; } v=String(parseInt(v,10)); while(v.length<3) v="0"+v; var cent=v.slice(-2), intp=v.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g,"."); el.value=intp+","+cent; }
 document.getElementById("metaPeriodo").addEventListener("input", function(){ mascaraPeriodo(this); });
 document.getElementById("metaValor").addEventListener("input", function(){ mascaraMoeda(this); });
+document.getElementById("metaPos").addEventListener("input", function(){ this.value=this.value.replace(/\D/g,""); });
 document.getElementById("btnIncluirMeta").addEventListener("click", function(){ abrirModalMeta(null); });
 
 document.getElementById("formMeta").addEventListener("submit", async function(e){
@@ -1372,17 +1389,18 @@ document.getElementById("formMeta").addEventListener("submit", async function(e)
   var mkNovo=mm[2]+"-"+mm[1];                   // yyyy-mm
   var valor=parseFloat(document.getElementById("metaValor").value.replace(/\./g,"").replace(",","."));
   if(isNaN(valor)){ msg.className="msg err"; msg.textContent="Informe o valor da meta."; return; }
+  var positivacao=parseInt((document.getElementById("metaPos").value||"").replace(/\D/g,""),10); if(isNaN(positivacao)) positivacao=0;
   var btn=document.getElementById("btnSalvarMeta"); var t=btn.textContent; btn.disabled=true; btn.textContent="Salvando…";
   try{
     if(original){
       if(mkNovo!==original && metas[mkNovo]!=null) throw new Error("Já existe meta para "+periodoBRnovo+".");
-      await apiMeta("editarMeta", { periodoOriginal: periodoBR(original), periodo: periodoBRnovo, meta: valor });
-      delete metas[original];           // original = yyyy-mm
-      metas[mkNovo]=valor;              // atualização local imediata
+      await apiMeta("editarMeta", { periodoOriginal: periodoBR(original), periodo: periodoBRnovo, meta: valor, positivacao: positivacao });
+      delete metas[original]; delete metasPos[original];   // original = yyyy-mm
+      metas[mkNovo]=valor; metasPos[mkNovo]=positivacao;    // atualização local imediata
     }else{
       if(metas[mkNovo]!=null) throw new Error("Já existe meta para "+periodoBRnovo+". Use editar.");
-      await apiMeta("incluirMeta", { periodo: periodoBRnovo, meta: valor });
-      metas[mkNovo]=valor;             // atualização local imediata
+      await apiMeta("incluirMeta", { periodo: periodoBRnovo, meta: valor, positivacao: positivacao });
+      metas[mkNovo]=valor; metasPos[mkNovo]=positivacao;    // atualização local imediata
     }
     recarregarMetas();                  // em 2o plano, sincroniza com a planilha
     fecharModalMeta(); renderTabelaMetas(); if(mesSel) render();
@@ -1393,7 +1411,7 @@ async function excluirMeta(mk){
   if(!confirm("Excluir a meta de "+periodoBR(mk)+"?")) return;
   try{
     await apiMeta("excluirMeta", { periodo: periodoBR(mk) });
-    delete metas[mk];                   // remoção local imediata
+    delete metas[mk]; delete metasPos[mk];   // remoção local imediata
     recarregarMetas();                  // em 2o plano, sincroniza com a planilha
     renderTabelaMetas(); if(mesSel) render();
   }catch(err){ alert("Erro ao excluir: "+(err.message||err)); }
