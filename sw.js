@@ -7,7 +7,7 @@
    - Troque a versao (v1 -> v2...) sempre que publicar uma mudanca, para
      o navegador baixar os arquivos novos.
    ============================================================ */
-const CACHE = "painel-mbk-v6";
+const CACHE = "painel-mbk-v8";
 
 const SHELL = [
   "./",

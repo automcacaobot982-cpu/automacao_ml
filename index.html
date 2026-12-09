@@ -196,6 +196,32 @@
   .msg{font-size:12.5px;margin-top:8px;min-height:16px}
   .msg.err{color:var(--neg)} .msg.ok{color:var(--pos)}
   .oculto{display:none !important}
+  /* ===== VENDAS: tabela, filtros, situação, paginação, pop-up ===== */
+  .tab-vendas{width:100%;border-collapse:collapse;font-size:13.5px;min-width:840px}
+  .tab-vendas th{text-align:left;color:var(--cinza);font-size:12px;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--linha);background:var(--card-2);white-space:nowrap}
+  .tab-vendas td{padding:10px 12px;border-bottom:1px solid var(--linha);color:var(--branco);vertical-align:middle}
+  .tab-vendas td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tab-vendas tr:last-child td{border-bottom:none}
+  .tab-vendas .filtros th{padding:7px 10px;background:var(--card)}
+  .tab-vendas .filtros input{width:100%;min-width:90px;height:30px;border:1px solid var(--linha);border-radius:8px;background:var(--card-2);color:#fff;padding:0 8px;font-size:12px;font-weight:500}
+  .tab-vendas .filtros input::placeholder{color:var(--cinza-2)}
+  .sit{display:inline-block;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+  .sit-fat{background:#2563eb;color:#fff}
+  .sit-dev{background:var(--vermelho);color:var(--amarelo)}
+  .btn-lupa{background:var(--amarelo);color:#1a1400;border:none;border-radius:8px;width:36px;height:30px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+  .btn-lupa:hover{filter:brightness(1.08)}
+  .vendas-cont{font-size:12.5px;color:var(--cinza);font-weight:600}
+  .paginacao{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;flex-wrap:wrap}
+  .pag-btn{background:var(--card-2);border:1px solid var(--linha);color:var(--branco);height:36px;min-width:36px;border-radius:9px;padding:0 14px;cursor:pointer;font-size:13px;font-weight:600}
+  .pag-btn:hover{background:var(--linha)}
+  .pag-btn:disabled{opacity:.4;pointer-events:none}
+  .pag-info{color:var(--cinza);font-size:13px;font-weight:600}
+  #modalVenda .box{max-height:88vh;overflow:auto}
+  .venda-cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+  .venda-card{flex:1 1 180px;background:var(--card-2);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
+  .vc-rot{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--cinza-2);font-weight:700;margin-bottom:7px}
+  .vc-val{font-size:14px;color:#fff;font-weight:600;word-break:break-word}
+  .modal h4{font-size:12.5px;color:var(--cinza);font-weight:700;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.04em}
   /* MOBILE */
   @media (max-width:860px){
     aside{transform:translateX(-100%); box-shadow:0 0 40px rgba(0,0,0,.6)}
@@ -280,6 +306,7 @@
   <nav>
     <div class="grupo">Indicadores</div>
     <a class="ativo" data-sec="geral"><span class="ic">📊</span> Visão Geral</a>
+    <a data-sec="vendas"><span class="ic">🛒</span> Vendas</a>
     <a data-sec="config"><span class="ic">⚙️</span> Configurações</a>
   </nav>
   <div class="rodape">Dados: planilhas Google (tempo real)<br>Use “Atualizar” para recarregar.</div>
@@ -376,6 +403,38 @@
       </div>
     </section>
 
+    <!-- ========== SEÇÃO VENDAS ========== -->
+    <section id="sec-vendas" style="display:none">
+      <div class="painel">
+        <div class="cab">
+          <h3>Vendas de <span id="vendas_mes">—</span></h3>
+          <span class="vendas-cont" id="vendas_contagem"></span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tab-vendas">
+            <thead>
+              <tr>
+                <th>Nota Fiscal</th><th>Data de Emissão</th><th>Número do Pedido</th>
+                <th>Cliente</th><th style="text-align:right">Valor</th><th>Situação</th>
+                <th style="text-align:center">Ação</th>
+              </tr>
+              <tr class="filtros">
+                <th><input data-col="nf" placeholder="filtrar…"></th>
+                <th><input data-col="data" placeholder="filtrar…"></th>
+                <th><input data-col="pedido" placeholder="filtrar…"></th>
+                <th><input data-col="cliente" placeholder="filtrar…"></th>
+                <th><input data-col="valor" placeholder="filtrar…"></th>
+                <th><input data-col="situacao" placeholder="filtrar…"></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbodyVendas"></tbody>
+          </table>
+        </div>
+        <div class="paginacao" id="paginacaoVendas"></div>
+      </div>
+    </section>
+
     <!-- ========== SEÇÃO CONFIGURAÇÕES ========== -->
     <section id="sec-config" style="display:none">
       <div class="cfg-card">
@@ -429,6 +488,34 @@
   </div>
 </div>
 
+<!-- MODAL DETALHE DA VENDA (pop-up da lupa) -->
+<div class="modal" id="modalVenda">
+  <div class="box box-lg">
+    <div class="box-cab">
+      <h3 id="vendaNF">Nota Fiscal</h3>
+      <div class="box-cab-acoes">
+        <button class="box-x" onclick="fecharModalVenda()" title="Fechar" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div class="venda-cards">
+      <div class="venda-card"><div class="vc-rot">Cliente</div><div class="vc-val" id="vendaCliente">—</div></div>
+      <div class="venda-card"><div class="vc-rot">Situação</div><div id="vendaSituacao"></div></div>
+    </div>
+    <h4>Produtos</h4>
+    <div style="overflow-x:auto">
+      <table class="tab">
+        <thead><tr><th>Quantidade</th><th>Código SKU</th><th>Descrição</th></tr></thead>
+        <tbody id="vendaProdutos"></tbody>
+      </table>
+    </div>
+    <h4>Movimentação</h4>
+    <table class="tab">
+      <thead><tr><th>Data</th><th>Descrição</th></tr></thead>
+      <tbody id="vendaTimeline"></tbody>
+    </table>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    CONFIG
@@ -440,8 +527,8 @@ var SHEET_DEV  = "1VNkx12NB_Vc0XSnR9yj7jTD-WBYL7sd3U-10RDKCu80"; // xml_ml_devol
    Enquanto estiver vazio, a tela de Metas funciona só para visualizar. */
 var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtIlJf-6s699irntOm-BrkkVQOHPcqLi0xqLJwF4YR-oGVXppJT0n0KKJEcoo7hLTueg/exec";
 
-var COL_NF=0, COL_DATA=1, COL_ESTADO=7, COL_VALOR=24; // A, B, H, Y
-var COL_DEV_NF=0, COL_DEV_DATA=1, COL_DEV_ESTADO=7, COL_DEV_VALOR=24; // devolução: A, B, H, Y
+var COL_NF=0, COL_DATA=1, COL_CLIENTE=2, COL_ESTADO=7, COL_PEDIDO=16, COL_SKU=17, COL_DESC=18, COL_QTDPROD=19, COL_VALOR=24; // A,B,C,H,Q,R,S,T,Y
+var COL_DEV_NF=0, COL_DEV_DATA=1, COL_DEV_ESTADO=7, COL_DEV_PEDIDO=16, COL_DEV_VALOR=24; // devolução: A, B, H, Q, Y
 var MCOL_PER=0, MCOL_META=1;                          // A, B
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
@@ -464,6 +551,9 @@ var MAPA_BR={"viewBox":"0 0 613 639","estados":{"AC":"m 30.732574,238.03114 -2.0
 /* ---------- utilidades ---------- */
 function pad2(n){ return (n<10?"0":"")+n; }
 function semAcento(s){ return String(s||"").normalize("NFKD").replace(/[̀-ͯ]/g,"").trim().toLowerCase(); }
+function cellV(c){ return c ? (c.v!=null?c.v:c.f) : null; }
+function normPedido(v){ return String(v==null?"":v).replace(/\D/g,""); }   // apenas números
+function dataHora(d){ if(!(d instanceof Date)||isNaN(d)) return ""; return pad2(d.getDate())+"/"+pad2(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes()); }
 function ufDoEstado(nome){
   var s = semAcento(nome);
   if(!s) return null;
@@ -542,17 +632,29 @@ function processarXML(resp){
     var nf=(r.c[COL_NF]&&r.c[COL_NF].v!=null)?String(r.c[COL_NF].v):null;
     var valor=num(r.c[COL_VALOR]);
     var uf=ufDoEstado(r.c[COL_ESTADO]?r.c[COL_ESTADO].v:"");
+    var pedido=normPedido(cellV(r.c[COL_PEDIDO]));
+    var cliente=String(cellV(r.c[COL_CLIENTE])||"").toUpperCase().trim();
     var mk=chaveMes(d);
     if(!dadosMes[mk]) dadosMes[mk]={nfs:{}};
     var chave=nf||("linha_"+Math.random());
-    dadosMes[mk].nfs[chave]={valor:valor,dia:d.getDate(),uf:uf}; // 1x por NF (col Y se repete por item)
+    var reg=dadosMes[mk].nfs[chave];
+    if(!reg){ // 1x por NF (col Y se repete por item); demais colunas iguais entre itens
+      reg={valor:valor, dia:d.getDate(), uf:uf, nf:nf, data:d, pedido:pedido, cliente:cliente, itens:[]};
+      dadosMes[mk].nfs[chave]=reg;
+    }
+    // cada linha da planilha é um ITEM da nota -> acumula em itens[]
+    var sku=cellV(r.c[COL_SKU]), desc=cellV(r.c[COL_DESC]), qtd=cellV(r.c[COL_QTDPROD]);
+    if(sku!=null || desc!=null || qtd!=null){
+      reg.itens.push({ qtd:qtd, sku:(sku!=null?String(sku):""), desc:(desc!=null?String(desc):"") });
+    }
   });
 }
 /* Base de DEVOLUÇÕES (xml_ml_devolucao). A planilha tem 1 linha por ITEM, então a
    coluna A (nº da NF) se repete — contamos cada NF uma única vez por mês. */
+var devPedidos={};   // pedido (normalizado) -> data da devolução (Date, a mais antiga)
 function processarDev(resp){
   var rows=(resp&&resp.table&&resp.table.rows)||[];
-  dadosDev={};
+  dadosDev={}; devPedidos={};
   rows.forEach(function(r){
     if(!r||!r.c) return;
     var d=parseDataEmissao(r.c[COL_DEV_DATA]); if(!d) return;
@@ -561,6 +663,8 @@ function processarDev(resp){
     if(!dadosDev[mk]) dadosDev[mk]={nfs:{}};
     var chave=nf||("linha_"+Math.random());
     dadosDev[mk].nfs[chave]=true;   // 1x por NF
+    var pedido=normPedido(cellV(r.c[COL_DEV_PEDIDO]));
+    if(pedido){ if(devPedidos[pedido]==null || d<devPedidos[pedido]) devPedidos[pedido]=d; }
   });
 }
 function qtdDevMes(mk){ var m=dadosDev[mk]; return m?Object.keys(m.nfs).length:0; }
@@ -944,6 +1048,117 @@ function desenharTabelaUF(mkRef){
 }
 
 /* ============================================================
+   VENDAS (tabela detalhada do mês + pop-up de detalhes)
+   ============================================================ */
+var vendasPagina=1, POR_PAGINA=100;
+
+/* "Devolvida" se o pedido (col Q) aparece na base de devolução; senão "Faturado" */
+function situacaoVenda(reg){ return (reg.pedido && devPedidos[reg.pedido]!=null) ? "Devolvida" : "Faturado"; }
+function badgeSituacao(sit){ return sit==="Devolvida" ? '<span class="sit sit-dev">Devolvida</span>' : '<span class="sit sit-fat">Faturado</span>'; }
+
+/* notas do mês selecionado, da mais recente para a mais antiga */
+function listaVendasOrdenada(){
+  var m=dadosMes[mesSel]; if(!m) return [];
+  var arr=Object.keys(m.nfs).map(function(k){ return {key:k, reg:m.nfs[k]}; });
+  arr.sort(function(a,b){
+    var dt=(b.reg.data?b.reg.data.getTime():0)-(a.reg.data?a.reg.data.getTime():0);
+    if(dt) return dt;
+    return (parseInt(normPedido(b.reg.nf)||"0",10)) - (parseInt(normPedido(a.reg.nf)||"0",10));
+  });
+  return arr;
+}
+function lerFiltrosVendas(){
+  var f={};
+  document.querySelectorAll("#sec-vendas .filtros input").forEach(function(inp){ f[inp.dataset.col]=semAcento(inp.value); });
+  return f;
+}
+function renderVendas(){
+  if(!mesSel) return;
+  var mv=document.getElementById("vendas_mes"); if(mv) mv.textContent=rotuloMes(mesSel);
+  var todas=listaVendasOrdenada();
+  var f=lerFiltrosVendas();
+  var filtradas=todas.filter(function(x){
+    var reg=x.reg, sit=situacaoVenda(reg);
+    var vals={
+      nf: semAcento(reg.nf||""),
+      data: semAcento(dataHora(reg.data)),
+      pedido: semAcento(normPedido(reg.pedido)),
+      cliente: semAcento(reg.cliente||""),
+      valor: semAcento(moeda(reg.valor)),
+      situacao: semAcento(sit)
+    };
+    for(var col in f){ if(f[col] && vals[col].indexOf(f[col])<0) return false; }
+    return true;
+  });
+  var total=filtradas.length;
+  var paginas=Math.max(1, Math.ceil(total/POR_PAGINA));
+  if(vendasPagina>paginas) vendasPagina=paginas;
+  if(vendasPagina<1) vendasPagina=1;
+  var ini=(vendasPagina-1)*POR_PAGINA;
+  var pagina=filtradas.slice(ini, ini+POR_PAGINA);
+
+  var tb=document.getElementById("tbodyVendas");
+  if(total===0){
+    tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--cinza);padding:22px">Nenhuma venda encontrada para o período/filtro.</td></tr>';
+  }else{
+    var h="";
+    pagina.forEach(function(x){
+      var reg=x.reg, sit=situacaoVenda(reg);
+      h+='<tr>'+
+        '<td>'+(reg.nf||"—")+'</td>'+
+        '<td>'+dataHora(reg.data)+'</td>'+
+        '<td>'+(normPedido(reg.pedido)||"—")+'</td>'+
+        '<td>'+(reg.cliente||"—")+'</td>'+
+        '<td class="num">'+moeda(reg.valor)+'</td>'+
+        '<td>'+badgeSituacao(sit)+'</td>'+
+        '<td style="text-align:center"><button class="btn-lupa" data-key="'+encodeURIComponent(x.key)+'" title="Ver detalhes">🔍</button></td>'+
+      '</tr>';
+    });
+    tb.innerHTML=h;
+    tb.querySelectorAll(".btn-lupa").forEach(function(b){ b.onclick=function(){ abrirDetalheVenda(decodeURIComponent(b.dataset.key)); }; });
+  }
+  var cont=document.getElementById("vendas_contagem");
+  if(cont) cont.textContent=fmtN.format(total)+" nota(s)"+(paginas>1?" · página "+vendasPagina+" de "+paginas:"");
+  desenharPaginacaoVendas(paginas);
+}
+function desenharPaginacaoVendas(paginas){
+  var box=document.getElementById("paginacaoVendas"); if(!box) return;
+  if(paginas<=1){ box.innerHTML=""; return; }
+  box.innerHTML='<button class="pag-btn" id="pgAnt"'+(vendasPagina<=1?" disabled":"")+'>‹ Anterior</button>'+
+    '<span class="pag-info">Página '+vendasPagina+' de '+paginas+'</span>'+
+    '<button class="pag-btn" id="pgProx"'+(vendasPagina>=paginas?" disabled":"")+'>Próxima ›</button>';
+  var a=document.getElementById("pgAnt"), p=document.getElementById("pgProx");
+  if(a) a.onclick=function(){ vendasPagina--; renderVendas(); };
+  if(p) p.onclick=function(){ vendasPagina++; renderVendas(); };
+}
+function fmtQtd(q){ if(q==null||q==="") return "—"; var n=(typeof q==="number")?q:num(q); return n.toLocaleString("pt-BR",{maximumFractionDigits:3}); }
+function abrirDetalheVenda(key){
+  var m=dadosMes[mesSel]; if(!m) return;
+  var reg=m.nfs[key]; if(!reg) return;
+  var sit=situacaoVenda(reg);
+  document.getElementById("vendaNF").textContent="Nota Fiscal "+(reg.nf||"—");
+  document.getElementById("vendaCliente").textContent=reg.cliente||"—";
+  document.getElementById("vendaSituacao").innerHTML=badgeSituacao(sit);
+  var tp=document.getElementById("vendaProdutos");
+  if(reg.itens && reg.itens.length){
+    var ph="";
+    reg.itens.forEach(function(it){ ph+='<tr><td class="num">'+fmtQtd(it.qtd)+'</td><td>'+(it.sku||"—")+'</td><td>'+(it.desc||"—")+'</td></tr>'; });
+    tp.innerHTML=ph;
+  }else tp.innerHTML='<tr><td colspan="3" style="color:var(--cinza)">Sem itens.</td></tr>';
+  var th='<tr><td>'+dataHora(reg.data)+'</td><td><span class="sit sit-fat">Faturado</span></td></tr>';
+  if(sit==="Devolvida" && reg.pedido && devPedidos[reg.pedido]){
+    th+='<tr><td>'+dataHora(devPedidos[reg.pedido])+'</td><td><span class="sit sit-dev">Devolvido</span></td></tr>';
+  }
+  document.getElementById("vendaTimeline").innerHTML=th;
+  document.getElementById("modalVenda").classList.add("aberto");
+}
+function fecharModalVenda(){ document.getElementById("modalVenda").classList.remove("aberto"); }
+document.getElementById("modalVenda").addEventListener("click", function(e){ if(e.target===this) fecharModalVenda(); });
+document.querySelectorAll("#sec-vendas .filtros input").forEach(function(inp){
+  inp.addEventListener("input", function(){ vendasPagina=1; renderVendas(); });
+});
+
+/* ============================================================
    SELETOR DE MÊS
    ============================================================ */
 function montarSeletor(){
@@ -954,7 +1169,7 @@ function montarSeletor(){
   sel.innerHTML="";
   chaves.forEach(function(mk){ var o=document.createElement("option"); o.value=mk; o.textContent=rotuloMes(mk); sel.appendChild(o); });
   mesSel=atual; sel.value=mesSel;
-  sel.onchange=function(){ mesSel=this.value; render(); atualizarNavMes(); };
+  sel.onchange=function(){ mesSel=this.value; renderSecaoAtual(); atualizarNavMes(); };
   atualizarNavMes();
   return true;
 }
@@ -973,22 +1188,27 @@ function trocarMes(passo){
   var sel=document.getElementById("selMes");
   var i=sel.selectedIndex+passo;
   if(i<0||i>=sel.options.length) return;
-  sel.selectedIndex=i; mesSel=sel.value; render(); atualizarNavMes();
+  sel.selectedIndex=i; mesSel=sel.value; renderSecaoAtual(); atualizarNavMes();
 }
 
 /* ============================================================
    NAVEGAÇÃO ENTRE SEÇÕES
    ============================================================ */
+var secAtual="geral";
 function irParaSecao(sec){
+  secAtual=sec;
   document.querySelectorAll("nav a").forEach(function(a){ a.classList.toggle("ativo", a.dataset.sec===sec); });
-  document.getElementById("sec-geral").style.display = (sec==="geral")?"block":"none";
+  document.getElementById("sec-geral").style.display  = (sec==="geral") ?"block":"none";
+  document.getElementById("sec-vendas").style.display = (sec==="vendas")?"block":"none";
   document.getElementById("sec-config").style.display = (sec==="config")?"block":"none";
-  document.getElementById("boxMes").style.visibility = (sec==="geral")?"visible":"hidden";
+  document.getElementById("boxMes").style.visibility = (sec==="geral"||sec==="vendas")?"visible":"hidden";
   var t=document.getElementById("tituloSec");
-  if(sec==="geral"){ t.innerHTML='Visão Geral <small id="subtitulo">'+( mesSel?("Resumo de "+rotuloMes(mesSel)):"Resumo dos indicadores")+'</small>'; }
+  if(sec==="geral"){ t.innerHTML='Visão Geral <small id="subtitulo">'+( mesSel?("Resumo de "+rotuloMes(mesSel)):"Resumo dos indicadores")+'</small>'; render(); }
+  else if(sec==="vendas"){ t.innerHTML='Vendas <small>Detalhamento das notas fiscais do mês</small>'; vendasPagina=1; renderVendas(); }
   else { t.innerHTML='Configurações <small>Metas e ajustes do painel</small>'; renderTabelaMetas(); }
   fecharMenu();
 }
+function renderSecaoAtual(){ if(secAtual==="vendas"){ vendasPagina=1; renderVendas(); } else render(); }
 document.querySelectorAll("nav a").forEach(function(a){ a.addEventListener("click", function(){ irParaSecao(a.dataset.sec); }); });
 
 function abrirMenu(){ document.body.classList.add("menu-aberto"); }
@@ -1153,7 +1373,7 @@ async function carregarTudo(){
 }
 document.getElementById("btnAtualizar").addEventListener("click", async function(){
   var b=this; var t=b.innerHTML; b.disabled=true; b.innerHTML='<span>↻</span><span class="txt">Atualizando…</span>';
-  try{ await carregarTudo(); montarSeletor(); render(); renderTabelaMetas(); }
+  try{ await carregarTudo(); montarSeletor(); renderSecaoAtual(); renderTabelaMetas(); }
   catch(err){ alert("Não foi possível atualizar: "+(err.message||err)); }
   finally{ b.disabled=false; b.innerHTML=t; }
 });
