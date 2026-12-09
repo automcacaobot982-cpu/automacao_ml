@@ -395,8 +395,17 @@
         </div>
 
         <div class="painel-graf card-ranking">
-          <h2>Ranking de estados</h2>
-          <div class="sub" id="rank_sub">10 estados com maior faturamento — últimos 12 meses</div>
+          <div class="graf-cab">
+            <div>
+              <h2>Ranking de estados</h2>
+              <div class="sub" id="rank_sub">10 estados — últimos 12 meses</div>
+            </div>
+            <div class="seg" id="segRank">
+              <button class="seg-btn ativo" data-ord="fat">Faturamento</button>
+              <button class="seg-btn" data-ord="vendas">Vendas</button>
+              <button class="seg-btn" data-ord="ticket">Ticket</button>
+            </div>
+          </div>
           <div style="overflow-x:auto"><table class="tab-uf" id="tabUF"></table></div>
           <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_rank"><b>Dicas do Echo-Bot:</b> —</div></div>
         </div>
@@ -620,6 +629,7 @@ function carregarSheet(id, cb){
    ============================================================ */
 var dadosMes={}, metas={}, dadosDev={}, mesSel=null;
 var modoGraf="dia";   // "dia" | "mes" | "ano" (gráfico de Faturamento)
+var modoRank="fat";   // "fat" | "vendas" | "ticket" (ordenação do ranking de estados)
 var hoje=new Date();
 function mesCorrenteKey(){ return hoje.getFullYear()+"-"+pad2(hoje.getMonth()+1); }
 
@@ -807,12 +817,20 @@ function echoMapa(r){
 
 /* Análise da tabela de ranking (12 meses) */
 function echoRanking(mkRef){
-  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat);
+  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat, agora.qtd, modoRank);
   var top=rAgora.arr.slice(0,10);
   if(top.length===0){ echoSet("echo_rank","sem vendas com estado nos últimos 12 meses."); return; }
-  var rAnt=rankMapDe(fatEstado12(mesAnterior(mkRef)).fat);
-  var lider=top[0], pLider=agora.total>0?(lider.fat/agora.total*100):0;
-  // maior subida e maior queda
+  var antW=fatEstado12(mesAnterior(mkRef)), rAnt=rankMapDe(antW.fat, antW.qtd, modoRank);
+  var lider=top[0];
+  var metricaTxt, valorLider;
+  if(modoRank==="vendas"){ metricaTxt="em quantidade de vendas"; valorLider=fmtN.format(lider.qtd)+" NF"; }
+  else if(modoRank==="ticket"){ metricaTxt="em ticket médio"; valorLider=moeda(lider.ticket); }
+  else { metricaTxt="em faturamento"; valorLider=moeda(lider.fat); }
+  var pLider=agora.total>0?(lider.fat/agora.total*100):0;
+  var t="na janela de 12 meses até "+_d(rotuloMes(mkRef))+", "+
+        _d(NOME_POR_UF[lider.uf]+" ("+lider.uf+")")+" lidera "+metricaTxt+", com "+_d(valorLider)+
+        (modoRank==="fat" ? " ("+_d(pLider.toFixed(1).replace(".",",")+"%")+" do total)" : "")+". ";
+  // maior subida e maior queda (sob o mesmo critério de ordenação)
   var subiu=null, caiu=null, novos=[];
   top.forEach(function(x,i){
     var pos=i+1, rp=rAnt.rank[x.uf];
@@ -821,13 +839,10 @@ function echoRanking(mkRef){
     if(dif>0 && (!subiu || dif>subiu.dif)) subiu={uf:x.uf,dif:dif};
     if(dif<0 && (!caiu || dif<caiu.dif)) caiu={uf:x.uf,dif:dif};
   });
-  var t="na janela de 12 meses até "+_d(rotuloMes(mkRef))+", "+
-        _d(NOME_POR_UF[lider.uf]+" ("+lider.uf+")")+" é o maior mercado, com "+
-        _d(moeda(lider.fat))+" ("+_d(pLider.toFixed(1).replace(".",",")+"%")+" do total). ";
   var destaques=[];
   if(subiu) destaques.push(_d(NOME_POR_UF[subiu.uf]+" ("+subiu.uf+")")+" subiu "+_d("+"+subiu.dif+" posição(ões)"));
-  if(novos.length) destaques.push(_d(novos.map(function(u){return u;}).join(", "))+" entrou(aram) no top 10");
-  if(caiu) destaques.push(_d(NOME_POR_UF[caiu.uf]+" ("+caiu.uf+")")+" recuou "+_d(caiu.dif+" posição(ões)"));
+  if(novos.length) destaques.push(_d(novos.join(", "))+" entrou(aram) no top 10");
+  if(caiu) destaques.push(_d(NOME_POR_UF[caiu.uf]+" ("+caiu.uf+")")+" recuou "+_d((-caiu.dif)+" posição(ões)"));
   if(destaques.length) t+="Destaques vs. mês anterior: "+destaques.join("; ")+".";
   else t+="O ranking manteve-se estável em relação ao mês anterior.";
   echoSet("echo_rank", t);
@@ -1015,20 +1030,26 @@ function fatEstado12(mkRef){
   });
   return {fat:fat, qtd:qtd, total:total, totalQtd:totalQtd};
 }
-function rankMapDe(fatObj, qtdObj){
-  var arr=Object.keys(fatObj).map(function(uf){ return {uf:uf, fat:fatObj[uf], qtd:(qtdObj&&qtdObj[uf])||0}; });
-  arr.sort(function(a,b){ return b.fat-a.fat; });
+function rankMapDe(fatObj, qtdObj, modo){
+  var arr=Object.keys(fatObj).map(function(uf){
+    var fat=fatObj[uf], qtd=(qtdObj&&qtdObj[uf])||0;
+    return {uf:uf, fat:fat, qtd:qtd, ticket:(qtd?fat/qtd:0)};
+  });
+  var chave = (modo==="vendas") ? "qtd" : (modo==="ticket" ? "ticket" : "fat");
+  arr.sort(function(a,b){ return b[chave]-a[chave]; });
   var rank={}; arr.forEach(function(x,i){ rank[x.uf]=i+1; });
   return {arr:arr, rank:rank};
 }
 function desenharTabelaUF(mkRef){
   var tb=document.getElementById("tabUF");
-  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat, agora.qtd);
+  var agora=fatEstado12(mkRef), rAgora=rankMapDe(agora.fat, agora.qtd, modoRank);
   var antObj=fatEstado12(mesAnterior(mkRef));
-  var rAnt=rankMapDe(antObj.fat, antObj.qtd);
+  var rAnt=rankMapDe(antObj.fat, antObj.qtd, modoRank);
+  var subR=document.getElementById("rank_sub");
+  if(subR){ var porQ=(modoRank==="vendas"?"quantidade de vendas":(modoRank==="ticket"?"ticket médio":"faturamento")); subR.textContent="10 estados por "+porQ+" — últimos 12 meses"; }
   var top=rAgora.arr.slice(0,10);
   if(top.length===0){ tb.innerHTML='<tbody><tr><td style="color:var(--cinza);padding:14px">Sem vendas com estado nos últimos 12 meses.</td></tr></tbody>'; return; }
-  var h='<thead><tr><th>#</th><th>Estado</th><th style="text-align:right">Faturamento</th><th style="text-align:right">Qtd NF</th><th style="text-align:right">%</th><th style="text-align:center">Mov.</th></tr></thead><tbody>';
+  var h='<thead><tr><th>#</th><th>Estado</th><th style="text-align:right">Faturamento</th><th style="text-align:right">Qtd NF</th><th style="text-align:right">Ticket Médio</th><th style="text-align:right">%</th><th style="text-align:center">Mov.</th></tr></thead><tbody>';
   top.forEach(function(x,i){
     var pos=i+1;
     var pct=agora.total>0?(x.fat/agora.total*100):0;
@@ -1041,6 +1062,7 @@ function desenharTabelaUF(mkRef){
     }
     h+='<tr><td class="pos">'+pos+'</td><td>'+NOME_POR_UF[x.uf]+' ('+x.uf+')</td>'+
        '<td class="num">'+moeda(x.fat)+'</td><td class="num">'+fmtN.format(x.qtd)+'</td>'+
+       '<td class="num">'+moeda(x.ticket)+'</td>'+
        '<td class="num">'+pct.toFixed(1).replace(".",",")+'%</td>'+
        '<td style="text-align:center">'+movh+'</td></tr>';
   });
@@ -1221,6 +1243,13 @@ document.getElementById("segGraf").addEventListener("click", function(e){
   modoGraf=b.dataset.modo;
   this.querySelectorAll(".seg-btn").forEach(function(x){ x.classList.toggle("ativo", x===b); });
   desenharGrafico(); echoGrafico();
+});
+/* botões Faturamento / Vendas / Ticket do ranking de estados */
+document.getElementById("segRank").addEventListener("click", function(e){
+  var b=e.target.closest(".seg-btn"); if(!b) return;
+  modoRank=b.dataset.ord;
+  this.querySelectorAll(".seg-btn").forEach(function(x){ x.classList.toggle("ativo", x===b); });
+  if(mesSel){ desenharTabelaUF(mesSel); echoRanking(mesSel); }
 });
 
 /* ============================================================
