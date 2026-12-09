@@ -217,7 +217,10 @@
   .pag-btn:hover{background:var(--linha)}
   .pag-btn:disabled{opacity:.4;pointer-events:none}
   .pag-info{color:var(--cinza);font-size:13px;font-weight:600}
-  #modalVenda .box{max-height:88vh;overflow:auto}
+  .card-info{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;border:1px solid var(--linha);background:var(--card-2);color:var(--cinza);font-size:13px;font-weight:700;font-style:italic;font-family:Georgia,"Times New Roman",serif;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;line-height:1}
+  .card-info:hover{color:#fff;border-color:var(--vermelho);background:var(--vermelho-tint)}
+  .modal .box.box-xl{max-width:900px}
+  #modalVenda .box,#modalDev .box{max-height:88vh;overflow:auto}
   .venda-cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px}
   .venda-card{flex:1 1 180px;background:var(--card-2);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
   .vc-rot{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--cinza-2);font-weight:700;margin-bottom:7px}
@@ -358,6 +361,7 @@
           <div class="pe" id="pe_qtd"></div>
         </div>
         <div class="card">
+          <button class="card-info" id="btnInfoDev" title="Ver devoluções" aria-label="Ver devoluções">i</button>
           <div class="rot"><span class="ic">↩️</span> Devoluções</div>
           <div class="valor" id="v_dev">—</div>
           <div class="pe" id="pe_dev"></div>
@@ -547,6 +551,38 @@
   </div>
 </div>
 
+<!-- MODAL DEVOLUÇÕES (botão (i) do cartão Devoluções) -->
+<div class="modal" id="modalDev">
+  <div class="box box-xl">
+    <div class="box-cab">
+      <h3>Devoluções de <span id="dev_mes">—</span></h3>
+      <div class="box-cab-acoes">
+        <button class="btn-primario" id="btnImprimirDev">🖨️ Imprimir</button>
+        <button class="box-x" onclick="fecharModalDev()" title="Fechar" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tab-vendas" id="tabDevDetalhe">
+        <thead>
+          <tr>
+            <th>Nota Fiscal</th><th>Data de Emissão</th><th>Número do Pedido</th>
+            <th>Cliente</th><th style="text-align:right">Valor</th>
+          </tr>
+          <tr class="filtros">
+            <th><input data-col="nf" placeholder="filtrar…"></th>
+            <th><input data-col="data" placeholder="filtrar…"></th>
+            <th><input data-col="pedido" placeholder="filtrar…"></th>
+            <th><input data-col="cliente" placeholder="filtrar…"></th>
+            <th><input data-col="valor" placeholder="filtrar…"></th>
+          </tr>
+        </thead>
+        <tbody id="tbodyDev"></tbody>
+      </table>
+    </div>
+    <div class="paginacao" id="paginacaoDev"></div>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    CONFIG
@@ -559,7 +595,7 @@ var SHEET_DEV  = "1VNkx12NB_Vc0XSnR9yj7jTD-WBYL7sd3U-10RDKCu80"; // xml_ml_devol
 var WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxtIlJf-6s699irntOm-BrkkVQOHPcqLi0xqLJwF4YR-oGVXppJT0n0KKJEcoo7hLTueg/exec";
 
 var COL_NF=0, COL_DATA=1, COL_CLIENTE=2, COL_DOC=3, COL_ESTADO=7, COL_PEDIDO=16, COL_SKU=17, COL_DESC=18, COL_QTDPROD=19, COL_VALOR=24; // A,B,C,D,H,Q,R,S,T,Y
-var COL_DEV_NF=0, COL_DEV_DATA=1, COL_DEV_ESTADO=7, COL_DEV_PEDIDO=16, COL_DEV_VALOR=24; // devolução: A, B, H, Q, Y
+var COL_DEV_NF=0, COL_DEV_DATA=1, COL_DEV_CLIENTE=2, COL_DEV_ESTADO=7, COL_DEV_PEDIDO=16, COL_DEV_VALOR=24; // devolução: A, B, C, H, Q, Y
 var MCOL_PER=0, MCOL_META=1, MCOL_POS=2;              // A, B, C
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 
@@ -692,11 +728,17 @@ function processarDev(resp){
     if(!r||!r.c) return;
     var d=parseDataEmissao(r.c[COL_DEV_DATA]); if(!d) return;
     var nf=(r.c[COL_DEV_NF]&&r.c[COL_DEV_NF].v!=null)?String(r.c[COL_DEV_NF].v):null;
+    var pedido=normPedido(cellV(r.c[COL_DEV_PEDIDO]));
     var mk=chaveMes(d);
     if(!dadosDev[mk]) dadosDev[mk]={nfs:{}};
     var chave=nf||("linha_"+Math.random());
-    dadosDev[mk].nfs[chave]=true;   // 1x por NF
-    var pedido=normPedido(cellV(r.c[COL_DEV_PEDIDO]));
+    if(!dadosDev[mk].nfs[chave]){   // 1x por NF (col Y se repete por item)
+      dadosDev[mk].nfs[chave]={
+        nf:nf, data:d, dia:d.getDate(), pedido:pedido,
+        cliente:String(cellV(r.c[COL_DEV_CLIENTE])||"").toUpperCase().trim(),
+        valor:num(r.c[COL_DEV_VALOR])
+      };
+    }
     if(pedido){ if(devPedidos[pedido]==null || d<devPedidos[pedido]) devPedidos[pedido]=d; }
   });
 }
@@ -1252,6 +1294,83 @@ function fecharModalVenda(){ document.getElementById("modalVenda").classList.rem
 document.getElementById("modalVenda").addEventListener("click", function(e){ if(e.target===this) fecharModalVenda(); });
 document.querySelectorAll("#sec-vendas .filtros input").forEach(function(inp){
   inp.addEventListener("input", function(){ vendasPagina=1; renderVendas(); });
+});
+
+/* ---- pop-up de DEVOLUÇÕES do mês (botão (i) do cartão) ---- */
+var devPagina=1, POR_PAGINA_DEV=50;
+function listaDevOrdenada(){
+  var m=dadosDev[mesSel]; if(!m) return [];
+  var arr=Object.keys(m.nfs).map(function(k){ return m.nfs[k]; });
+  arr.sort(function(a,b){
+    var dt=(b.data?b.data.getTime():0)-(a.data?a.data.getTime():0);
+    if(dt) return dt;
+    return (parseInt(normPedido(b.nf)||"0",10)) - (parseInt(normPedido(a.nf)||"0",10));
+  });
+  return arr;
+}
+function filtrarDev(){
+  var f={};
+  document.querySelectorAll("#modalDev .filtros input").forEach(function(inp){ f[inp.dataset.col]=semAcento(inp.value); });
+  return listaDevOrdenada().filter(function(reg){
+    var vals={ nf:semAcento(reg.nf||""), data:semAcento(dataHora(reg.data)), pedido:semAcento(normPedido(reg.pedido)), cliente:semAcento(reg.cliente||""), valor:semAcento(moeda(reg.valor)) };
+    for(var col in f){ if(f[col] && vals[col].indexOf(f[col])<0) return false; }
+    return true;
+  });
+}
+function renderDev(){
+  if(!mesSel) return;
+  var mv=document.getElementById("dev_mes"); if(mv) mv.textContent=rotuloMes(mesSel);
+  var filtradas=filtrarDev();
+  var total=filtradas.length;
+  var paginas=Math.max(1, Math.ceil(total/POR_PAGINA_DEV));
+  if(devPagina>paginas) devPagina=paginas; if(devPagina<1) devPagina=1;
+  var ini=(devPagina-1)*POR_PAGINA_DEV, pagina=filtradas.slice(ini, ini+POR_PAGINA_DEV);
+  var tb=document.getElementById("tbodyDev");
+  if(total===0){
+    tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--cinza);padding:22px">Nenhuma devolução encontrada para o período/filtro.</td></tr>';
+  }else{
+    var h="";
+    pagina.forEach(function(reg){
+      h+='<tr><td>'+(reg.nf||"—")+'</td><td>'+dataHora(reg.data)+'</td><td>'+(normPedido(reg.pedido)||"—")+'</td><td>'+(reg.cliente||"—")+'</td><td class="num">'+moeda(reg.valor)+'</td></tr>';
+    });
+    tb.innerHTML=h;
+  }
+  var box=document.getElementById("paginacaoDev");
+  if(paginas<=1){ box.innerHTML=""; }
+  else{
+    box.innerHTML='<button class="pag-btn" id="pgDevAnt"'+(devPagina<=1?" disabled":"")+'>‹ Anterior</button>'+
+      '<span class="pag-info">Página '+devPagina+' de '+paginas+' · '+fmtN.format(total)+' nota(s)</span>'+
+      '<button class="pag-btn" id="pgDevProx"'+(devPagina>=paginas?" disabled":"")+'>Próxima ›</button>';
+    var a=document.getElementById("pgDevAnt"), p=document.getElementById("pgDevProx");
+    if(a) a.onclick=function(){ devPagina--; renderDev(); };
+    if(p) p.onclick=function(){ devPagina++; renderDev(); };
+  }
+}
+function abrirModalDev(){ devPagina=1; renderDev(); document.getElementById("modalDev").classList.add("aberto"); }
+function fecharModalDev(){ document.getElementById("modalDev").classList.remove("aberto"); }
+function imprimirDev(){
+  var rows=filtrarDev();
+  var win=window.open("","_blank");
+  if(!win){ alert("Permita pop-ups para imprimir/baixar a lista."); return; }
+  var corpo="";
+  rows.forEach(function(reg){
+    corpo+='<tr><td>'+(reg.nf||"")+'</td><td>'+dataHora(reg.data)+'</td><td>'+(normPedido(reg.pedido)||"")+'</td><td>'+(reg.cliente||"")+'</td><td class="num">'+moeda(reg.valor)+'</td></tr>';
+  });
+  var doc='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Devoluções '+rotuloMes(mesSel)+'</title>'+
+    '<style>body{font-family:Arial,Helvetica,sans-serif;padding:24px;color:#111}h2{margin:0 0 2px}.sub{color:#555;font-size:12px;margin-bottom:14px}'+
+    'table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:6px 9px;text-align:left}'+
+    'th{background:#f1f1f1}td.num{text-align:right}tr:nth-child(even) td{background:#fafafa}@media print{body{padding:0}}</style></head><body>'+
+    '<h2>Devoluções — '+rotuloMes(mesSel)+'</h2><div class="sub">'+fmtN.format(rows.length)+' nota(s) · gerado em '+dataHora(new Date())+'</div>'+
+    '<table><thead><tr><th>Nota Fiscal</th><th>Data de Emissão</th><th>Número do Pedido</th><th>Cliente</th><th>Valor</th></tr></thead><tbody>'+
+    (corpo||'<tr><td colspan="5">Sem devoluções.</td></tr>')+'</tbody></table></body></html>';
+  win.document.write(doc); win.document.close(); win.focus();
+  setTimeout(function(){ try{ win.print(); }catch(e){} }, 350);
+}
+document.getElementById("btnInfoDev").addEventListener("click", abrirModalDev);
+document.getElementById("btnImprimirDev").addEventListener("click", imprimirDev);
+document.getElementById("modalDev").addEventListener("click", function(e){ if(e.target===this) fecharModalDev(); });
+document.querySelectorAll("#modalDev .filtros input").forEach(function(inp){
+  inp.addEventListener("input", function(){ devPagina=1; renderDev(); });
 });
 
 /* ============================================================
