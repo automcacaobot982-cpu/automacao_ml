@@ -220,6 +220,8 @@
   .card-info{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;border:1px solid var(--linha);background:var(--card-2);color:var(--cinza);font-size:13px;font-weight:700;font-style:italic;font-family:Georgia,"Times New Roman",serif;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;line-height:1}
   .card-info:hover{color:#fff;border-color:var(--vermelho);background:var(--vermelho-tint)}
   .modal .box.box-xl{max-width:900px}
+  .box-cab-acoes{flex-wrap:wrap}
+  .dev-total{font-size:13px;font-weight:700;color:#fff;background:var(--vermelho-tint);border:1px solid var(--linha);border-radius:10px;padding:8px 12px;white-space:nowrap}
   #modalVenda .box,#modalDev .box{max-height:88vh;overflow:auto}
   .venda-cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px}
   .venda-card{flex:1 1 180px;background:var(--card-2);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
@@ -557,6 +559,7 @@
     <div class="box-cab">
       <h3>Devoluções de <span id="dev_mes">—</span></h3>
       <div class="box-cab-acoes">
+        <span class="dev-total" id="devTotal">Total devolvido: R$ 0,00</span>
         <button class="btn-primario" id="btnImprimirDev">🖨️ Imprimir</button>
         <button class="box-x" onclick="fecharModalDev()" title="Fechar" aria-label="Fechar">✕</button>
       </div>
@@ -1322,6 +1325,8 @@ function renderDev(){
   var mv=document.getElementById("dev_mes"); if(mv) mv.textContent=rotuloMes(mesSel);
   var filtradas=filtrarDev();
   var total=filtradas.length;
+  var somaVal=0; filtradas.forEach(function(reg){ somaVal+=(reg.valor||0); });
+  var dtTot=document.getElementById("devTotal"); if(dtTot) dtTot.textContent="Total devolvido: "+moeda(somaVal);
   var paginas=Math.max(1, Math.ceil(total/POR_PAGINA_DEV));
   if(devPagina>paginas) devPagina=paginas; if(devPagina<1) devPagina=1;
   var ini=(devPagina-1)*POR_PAGINA_DEV, pagina=filtradas.slice(ini, ini+POR_PAGINA_DEV);
@@ -1352,17 +1357,20 @@ function imprimirDev(){
   var rows=filtrarDev();
   var win=window.open("","_blank");
   if(!win){ alert("Permita pop-ups para imprimir/baixar a lista."); return; }
-  var corpo="";
+  var corpo="", somaVal=0;
   rows.forEach(function(reg){
+    somaVal+=(reg.valor||0);
     corpo+='<tr><td>'+(reg.nf||"")+'</td><td>'+dataHora(reg.data)+'</td><td>'+(normPedido(reg.pedido)||"")+'</td><td>'+(reg.cliente||"")+'</td><td class="num">'+moeda(reg.valor)+'</td></tr>';
   });
   var doc='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Devoluções '+rotuloMes(mesSel)+'</title>'+
     '<style>body{font-family:Arial,Helvetica,sans-serif;padding:24px;color:#111}h2{margin:0 0 2px}.sub{color:#555;font-size:12px;margin-bottom:14px}'+
     'table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ccc;padding:6px 9px;text-align:left}'+
     'th{background:#f1f1f1}td.num{text-align:right}tr:nth-child(even) td{background:#fafafa}@media print{body{padding:0}}</style></head><body>'+
-    '<h2>Devoluções — '+rotuloMes(mesSel)+'</h2><div class="sub">'+fmtN.format(rows.length)+' nota(s) · gerado em '+dataHora(new Date())+'</div>'+
+    '<h2>Devoluções — '+rotuloMes(mesSel)+'</h2><div class="sub">'+fmtN.format(rows.length)+' nota(s) · Total devolvido: '+moeda(somaVal)+' · gerado em '+dataHora(new Date())+'</div>'+
     '<table><thead><tr><th>Nota Fiscal</th><th>Data de Emissão</th><th>Número do Pedido</th><th>Cliente</th><th>Valor</th></tr></thead><tbody>'+
-    (corpo||'<tr><td colspan="5">Sem devoluções.</td></tr>')+'</tbody></table></body></html>';
+    (corpo||'<tr><td colspan="5">Sem devoluções.</td></tr>')+
+    '<tr><td colspan="4" style="text-align:right;font-weight:bold">Total</td><td class="num" style="font-weight:bold">'+moeda(somaVal)+'</td></tr>'+
+    '</tbody></table></body></html>';
   win.document.write(doc); win.document.close(); win.focus();
   setTimeout(function(){ try{ win.print(); }catch(e){} }, 350);
 }
