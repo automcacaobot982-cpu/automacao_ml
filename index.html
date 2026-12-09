@@ -434,6 +434,22 @@
           <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_rank"><b>Dicas do Echo-Bot:</b> —</div></div>
         </div>
       </div>
+
+      <div class="painel-graf">
+        <div class="graf-cab">
+          <div>
+            <h2>Devoluções</h2>
+            <div class="sub" id="grafDev_sub">Acompanhamento dia a dia do mês selecionado</div>
+          </div>
+          <div class="seg" id="segGrafDev">
+            <button class="seg-btn ativo" data-modo="dia">Diário</button>
+            <button class="seg-btn" data-modo="mes">Mensal</button>
+            <button class="seg-btn" data-modo="ano">Anual</button>
+          </div>
+        </div>
+        <div class="graf-scroll"><div class="graf" id="grafDev"></div></div>
+        <div class="echo"><div class="echo-ic">🤖</div><div class="echo-txt" id="echo_grafDev"><b>Dicas do Echo-Bot:</b> —</div></div>
+      </div>
     </section>
 
     <!-- ========== SEÇÃO VENDAS ========== -->
@@ -691,6 +707,7 @@ function carregarSheet(id, cb){
 var dadosMes={}, metas={}, metasPos={}, dadosDev={}, mesSel=null;
 var modoGraf="dia";   // "dia" | "mes" | "ano" (gráfico de Faturamento)
 var modoRank="fat";   // "fat" | "vendas" | "ticket" (ordenação do ranking de estados)
+var modoGrafDev="dia";// "dia" | "mes" | "ano" (gráfico de Devoluções)
 var hoje=new Date();
 function mesCorrenteKey(){ return hoje.getFullYear()+"-"+pad2(hoje.getMonth()+1); }
 
@@ -959,6 +976,86 @@ function echoRanking(mkRef){
   echoSet("echo_rank", t);
 }
 
+/* ---- Gráfico de DEVOLUÇÕES (mesma configuração do de Faturamento, base xml_ml_devolucao) ---- */
+function resumoDevMes(mk){
+  var m=dadosDev[mk];
+  if(!m) return {val:0, porDia:{}};
+  var val=0, porDia={};
+  Object.keys(m.nfs).forEach(function(k){
+    var nf=m.nfs[k]; val+=(nf.valor||0);
+    porDia[nf.dia]=(porDia[nf.dia]||0)+(nf.valor||0);
+  });
+  return {val:val, porDia:porDia};
+}
+function serieGrafDev(modo){
+  var refAno=+mesSel.split("-")[0], refMes=+mesSel.split("-")[1];
+  if(modo==="mes"){
+    var pontos=[];
+    for(var m=1;m<=refMes;m++){ var r=resumoDevMes(refAno+"-"+pad2(m)); pontos.push({rot:MESES[m-1].slice(0,3), valor:r.val}); }
+    return {pontos:pontos, subtitulo:"Devoluções por mês — "+refAno+" (até "+MESES[refMes-1]+")", unidade:"mês"};
+  }
+  if(modo==="ano"){
+    var porAno={};
+    Object.keys(dadosDev).forEach(function(mk){
+      var p=mk.split("-"), y=+p[0], mm=+p[1];
+      if(y>refAno) return; if(y===refAno && mm>refMes) return;
+      porAno[y]=(porAno[y]||0)+resumoDevMes(mk).val;
+    });
+    var anos=Object.keys(porAno).sort();
+    var pts=anos.map(function(y){ return {rot:y, valor:porAno[y]}; });
+    var legParcial=(porAno[refAno]!=null)?(" (até "+MESES[refMes-1]+"/"+refAno+")"):"";
+    return {pontos:pts, subtitulo:"Devoluções por ano"+legParcial, unidade:"ano"};
+  }
+  var r0=resumoDevMes(mesSel), nd=diasNoMes(mesSel), pd=[];
+  for(var d=1;d<=nd;d++){ pd.push({rot:pad2(d), valor:r0.porDia[d]||0}); }
+  return {pontos:pd, subtitulo:"Devoluções por dia — "+rotuloMes(mesSel), unidade:"dia"};
+}
+function desenharGraficoDev(){
+  var wrap=document.getElementById("grafDev"); if(!wrap) return; wrap.innerHTML="";
+  var s=serieGrafDev(modoGrafDev), pontos=s.pontos;
+  var max=0, soma=0, ativos=0;
+  pontos.forEach(function(p){ if(p.valor>max)max=p.valor; if(p.valor>0){ soma+=p.valor; ativos++; } });
+  var subEl=document.getElementById("grafDev_sub"); if(subEl) subEl.textContent=s.subtitulo;
+  if(max===0){ wrap.innerHTML='<div class="aviso">Sem devoluções no período.</div>'; return; }
+  var media = ativos>0 ? soma/ativos : 0;
+  var H=170, larguraInner=pontos.length*47;
+  var inner=document.createElement("div"); inner.className="graf-inner"; inner.style.minWidth=larguraInner+"px"; inner.style.width="100%";
+  var plot=document.createElement("div"); plot.className="graf-plot";
+  var ml=document.createElement("div"); ml.className="media-linha"; ml.style.bottom=((media/max)*H)+"px";
+  ml.innerHTML='<span>média '+moedaC(media)+'</span>'; plot.appendChild(ml);
+  var barras=document.createElement("div"); barras.className="graf-barras";
+  pontos.forEach(function(p){
+    var val=p.valor; var h=val>0?Math.max((val/max)*H,3):0; var acima=(val>0 && val>=media);
+    var col=document.createElement("div"); col.className="gcol";
+    col.innerHTML='<div class="b '+(acima?'acima':'abaixo')+'" style="height:'+h+'px" title="'+p.rot+': '+moedaC(val)+'">'+
+      (acima?'<span class="rotulo">'+moedaC(val)+'</span>':'')+'</div>';
+    barras.appendChild(col);
+  });
+  plot.appendChild(barras); inner.appendChild(plot);
+  var eixo=document.createElement("div"); eixo.className="graf-dias";
+  pontos.forEach(function(p){ var e=document.createElement("div"); e.className="gday"; e.textContent=p.rot; eixo.appendChild(e); });
+  inner.appendChild(eixo); wrap.appendChild(inner);
+}
+function echoGraficoDev(){
+  var s=serieGrafDev(modoGrafDev);
+  var ativos=s.pontos.filter(function(p){ return p.valor>0; });
+  var U=s.unidade, Up=(U==="mês"?"meses":U+"s");
+  var t;
+  if(ativos.length===0){ t="não há devoluções lançadas neste período — ótimo sinal."; echoSet("echo_grafDev", t); return; }
+  var soma=ativos.reduce(function(a,p){return a+p.valor;},0);
+  var media=soma/ativos.length;
+  var acima=ativos.filter(function(p){return p.valor>=media;}).length;
+  var pico=ativos[0]; ativos.forEach(function(p){ if(p.valor>pico.valor) pico=p; });
+  var pctPico=soma>0?(pico.valor/soma*100):0;
+  t="o valor médio devolvido por "+U+" ficou em "+_d(moeda(media))+", somando "+_d(moeda(soma))+" no período. ";
+  t+="O maior "+U+" de devolução foi "+_d(pico.rot)+", com "+_d(moeda(pico.valor))+" ("+_d(pctPico.toFixed(1).replace(".",",")+"%")+" do total). ";
+  if(acima<=ativos.length-acima)
+    t+="as devoluções se concentraram em poucos "+Up+" ("+_d(acima+" "+Up)+" acima da média) — vale investigar o que ocorreu nesses "+Up+".";
+  else
+    t+=_d(acima+" "+Up)+" ficaram acima da média: devoluções recorrentes, convém revisar causas (anúncio, qualidade, logística).";
+  echoSet("echo_grafDev", t);
+}
+
 function render(){
   if(!mesSel) return;
   var mkAnt=mesAnterior(mesSel), diaRef=diaRefDe(mesSel), diasSel=diasNoMes(mesSel);
@@ -1004,6 +1101,8 @@ function render(){
   echoGrafico();
   echoMapa(r);
   echoRanking(mesSel);
+  desenharGraficoDev();
+  echoGraficoDev();
 }
 function pe(id,txt,cls){ document.getElementById(id).innerHTML='<span class="delta '+cls+'">'+txt+'</span>'; }
 function peComp(id,c,leg){ document.getElementById(id).innerHTML='<span class="delta '+c.cls+'">'+c.txt+'</span> <span>'+leg+'</span>'; }
@@ -1451,6 +1550,13 @@ document.getElementById("segRank").addEventListener("click", function(e){
   modoRank=b.dataset.ord;
   this.querySelectorAll(".seg-btn").forEach(function(x){ x.classList.toggle("ativo", x===b); });
   if(mesSel){ desenharTabelaUF(mesSel); echoRanking(mesSel); }
+});
+/* botões Diário / Mensal / Anual do gráfico de Devoluções */
+document.getElementById("segGrafDev").addEventListener("click", function(e){
+  var b=e.target.closest(".seg-btn"); if(!b) return;
+  modoGrafDev=b.dataset.modo;
+  this.querySelectorAll(".seg-btn").forEach(function(x){ x.classList.toggle("ativo", x===b); });
+  desenharGraficoDev(); echoGraficoDev();
 });
 
 /* ============================================================
