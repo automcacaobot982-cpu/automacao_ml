@@ -755,26 +755,81 @@ function compMetaPP(atingAtual, fatAnt, metaAnt){
 function echoSet(id, html){ var e=document.getElementById(id); if(e) e.innerHTML='<b>Dicas do Echo-Bot:</b> '+html; }
 function _d(t){ return '<span class="dado">'+t+'</span>'; }
 
-/* Análise do gráfico de faturamento — adapta-se ao modo (dia/mês/ano) */
+/* série de faturamento dos últimos 12 meses (p/ as dicas do Echo-Bot) */
+function serie12mFat(mkRef){
+  return janela12(mkRef).map(function(mk){ var r=resumoDoMes(mk); return {mk:mk, fat:r.fat, qtd:r.qtd}; });
+}
+/* Dicas baseadas na análise dos últimos 12 meses: média mensal, posição/projeção
+   do mês de referência, tendência (3 últimos x 3 anteriores), melhor/pior mês e
+   recomendações acionáveis. */
+function dicas12m(mkRef){
+  var serie=serie12mFat(mkRef);
+  var comDados=serie.filter(function(p){ return p.fat>0; });
+  if(comDados.length<2) return "";
+  var somaM=0; comDados.forEach(function(p){ somaM+=p.fat; });
+  var mediaM=somaM/comDados.length;
+  var ref=serie[serie.length-1];
+  var ehCorrente=(mkRef===mesCorrenteKey());
+  var diaRef=diaRefDe(mkRef), ndias=diasNoMes(mkRef);
+  var proj = ehCorrente ? (diaRef>0 ? ref.fat/diaRef*ndias : ref.fat) : ref.fat;
+  var melhor=comDados[0], pior=comDados[0];
+  comDados.forEach(function(p){ if(p.fat>melhor.fat)melhor=p; if(p.fat<pior.fat)pior=p; });
+  function medBloco(a){ var s=0,n=0; a.forEach(function(p){ if(p.fat>0){s+=p.fat;n++;} }); return n?s/n:0; }
+  var mUlt=medBloco(serie.slice(-3)), mAnt=medBloco(serie.slice(-6,-3));
+  var trend=(mAnt>0)?(mUlt-mAnt)/mAnt*100:0;
+  var tendTxt = trend>5 ? "de alta" : (trend<-5 ? "de queda" : "estável");
+
+  var t=" <b>Base 12 meses:</b> a média mensal foi "+_d(moeda(mediaM))+". ";
+  if(mediaM>0){
+    var baseComp = ehCorrente ? proj : ref.fat;
+    var difPct=(baseComp-mediaM)/mediaM*100;
+    var sinal=difPct>=0?"acima":"abaixo";
+    t += ehCorrente
+       ? "No ritmo atual, "+_d(rotuloMes(mkRef))+" projeta "+_d(moeda(proj))+", "+_d(Math.abs(difPct).toFixed(1).replace(".",",")+"% "+sinal)+" da média. "
+       : _d(rotuloMes(mkRef))+" fechou "+_d(Math.abs(difPct).toFixed(1).replace(".",",")+"% "+sinal)+" da média. ";
+  }
+  t += "Tendência recente "+_d(tendTxt)+" ("+_d((trend>=0?"+":"")+trend.toFixed(1).replace(".",",")+"%")+" nos últimos 3 meses vs. os 3 anteriores). ";
+  t += "Melhor mês: "+_d(rotuloMes(melhor.mk)+" — "+moeda(melhor.fat))+"; mais fraco: "+_d(rotuloMes(pior.mk)+" — "+moeda(pior.fat))+". ";
+
+  var dicas=[];
+  if(ehCorrente && mediaM>0){
+    if(proj<mediaM*0.98) dicas.push("no ritmo atual o mês deve fechar abaixo da média — vale reforçar anúncios e ofertas nos dias que restam");
+    else if(proj>mediaM*1.02) dicas.push("o mês caminha para superar a média — bom momento para manter o investimento em anúncios e garantir estoque");
+  }
+  if(trend<-5) dicas.push("há queda nos últimos meses: reative clientes antigos e revise preços dos itens que perderam giro");
+  else if(trend>5) dicas.push("o crescimento recente abre espaço para ampliar o estoque dos produtos de maior saída");
+  var meta=metas[mkRef]||0;
+  if(ehCorrente && meta>0 && proj<meta) dicas.push("a projeção está abaixo da meta de "+moeda(meta)+" — priorize os pedidos de maior ticket para fechar o gap");
+  if(dicas.length) t += "<b>Dica:</b> "+dicas.slice(0,2).join("; ")+".";
+  return t;
+}
+
+/* Análise do gráfico de faturamento — adapta-se ao modo (dia/mês/ano) e
+   complementa com as dicas baseadas nos últimos 12 meses */
 function echoGrafico(){
   var s=serieGrafico(modoGraf);
   var ativos=s.pontos.filter(function(p){ return p.valor>0; });
   var U=s.unidade, Up=(U==="mês"?"meses":U+"s");    // singular/plural do rótulo
-  if(ativos.length===0){ echoSet("echo_graf","ainda não há faturamento lançado neste período."); return; }
-  var soma=ativos.reduce(function(a,p){return a+p.valor;},0);
-  var media=soma/ativos.length;
-  var acima=ativos.filter(function(p){return p.valor>=media;}).length;
-  var abaixo=ativos.length-acima;
-  var pico=ativos[0]; ativos.forEach(function(p){ if(p.valor>pico.valor) pico=p; });
-  var pctPico=soma>0?(pico.valor/soma*100):0;
-  var t="o faturamento médio por "+U+" ficou em "+_d(moeda(media))+". ";
-  t+="O melhor "+U+" foi "+_d(pico.rot)+", com "+_d(moeda(pico.valor))+
-     " ("+_d(pctPico.toFixed(1).replace(".",",")+"%")+" do total). ";
-  if(acima>=abaixo)
-    t+=_d(acima+" "+Up)+" ficaram acima da média — desempenho bem distribuído.";
-  else
-    t+="apenas "+_d(acima+" "+Up)+" superaram a média, enquanto "+_d(abaixo+" "+Up)+
-       " ficaram abaixo: o faturamento está concentrado em poucos períodos fortes.";
+  var t;
+  if(ativos.length===0){
+    t="ainda não há faturamento lançado neste período.";
+  }else{
+    var soma=ativos.reduce(function(a,p){return a+p.valor;},0);
+    var media=soma/ativos.length;
+    var acima=ativos.filter(function(p){return p.valor>=media;}).length;
+    var abaixo=ativos.length-acima;
+    var pico=ativos[0]; ativos.forEach(function(p){ if(p.valor>pico.valor) pico=p; });
+    var pctPico=soma>0?(pico.valor/soma*100):0;
+    t="o faturamento médio por "+U+" ficou em "+_d(moeda(media))+". ";
+    t+="O melhor "+U+" foi "+_d(pico.rot)+", com "+_d(moeda(pico.valor))+
+       " ("+_d(pctPico.toFixed(1).replace(".",",")+"%")+" do total). ";
+    if(acima>=abaixo)
+      t+=_d(acima+" "+Up)+" ficaram acima da média — desempenho bem distribuído.";
+    else
+      t+="apenas "+_d(acima+" "+Up)+" superaram a média, enquanto "+_d(abaixo+" "+Up)+
+         " ficaram abaixo: o faturamento está concentrado em poucos períodos fortes.";
+  }
+  var d12=dicas12m(mesSel); if(d12) t+=d12;
   echoSet("echo_graf", t);
 }
 
